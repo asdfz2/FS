@@ -58,8 +58,11 @@ jobs:
       - name: Build
         working-directory: front
         run: npm run build -- --base=/FS/
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: front/dist
+      # 上传后产物登记有延迟，立即发布会找不到文件（Found 0 artifacts），留出同步时间
+      - name: Wait for artifact registration
+        run: sleep 20
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
