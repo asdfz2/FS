@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { authGuard } from '@/router/guards'
 import { isAuth } from '@/utils/utils'
+import { authState, clearAuth } from '@/utils/authState'
 
 function route(meta = {}, fullPath = '/') {
   return {
@@ -11,6 +12,7 @@ function route(meta = {}, fullPath = '/') {
 
 describe('authGuard', () => {
   beforeEach(() => {
+    clearAuth()
     localStorage.clear()
   })
 
@@ -22,11 +24,18 @@ describe('authGuard', () => {
   })
 
   it('allows only administrators into the admin shell', () => {
-    localStorage.setItem('role', JSON.stringify('用户'))
+    authState.role = '用户'
     expect(authGuard(route({ requiresAdmin: true }, '/index'))).toEqual({ path: '/front' })
 
-    localStorage.setItem('role', JSON.stringify('管理员'))
+    authState.role = '管理员'
     expect(authGuard(route({ requiresAdmin: true }, '/index'))).toBe(true)
+  })
+
+  it('redirects anonymous users from the admin shell to login', () => {
+    expect(authGuard(route({ requiresAdmin: true }, '/index'))).toEqual({
+      path: '/login',
+      query: { redirect: '/index' },
+    })
   })
 })
 

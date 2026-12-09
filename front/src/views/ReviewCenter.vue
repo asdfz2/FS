@@ -196,14 +196,33 @@
   </section>
 </template>
 
-<script>
+<script setup>
 import { useReviewCenter } from '@/composables/useReviewCenter'
 
-export default {
-  setup() {
-    return useReviewCenter()
-  },
-}
+const {
+  statusTabs,
+  activeStatus,
+  keyword,
+  records,
+  summary,
+  summaryLoading,
+  loading,
+  selected,
+  drawerVisible,
+  auditLogs,
+  logsLoading,
+  reviewReason,
+  reviewing,
+  summaryCards,
+  selectedImages,
+  sanitizedDescription,
+  statusLabel,
+  loadAll,
+  loadRecords,
+  changeStatus,
+  openReview,
+  review,
+} = useReviewCenter()
 </script>
 
 <style lang="scss" scoped src="./ReviewCenter.scss"></style>

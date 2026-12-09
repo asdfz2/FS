@@ -64,7 +64,10 @@
   </PageShell>
 </template>
 
-<script>
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
 import PageHead from '@/components/ui/PageHead.vue'
 import PageShell from '@/components/ui/PageShell.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -72,70 +75,69 @@ import UiIcon from '@/components/ui/Icon.vue'
 import { resolveUploadUrl } from '@/utils/utils'
 import { formatRelative } from '@/utils/formatRelative'
 import { c } from '@/utils/copy'
+import http from '@/utils/http'
+import { authState } from '@/utils/authState'
 
-export default {
-  components: { PageHead, PageShell, EmptyState, UiIcon },
-  data() {
-    return { dataList: [], loading: true, loadError: false }
-  },
-  computed: {
-    empty() {
-      return c('empty.storeup')
-    },
-    errorTitle() {
-      return c('error.load').split(' — ')[0]
-    },
-    errorSub() {
-      return c('error.load').split(' — ')[1]
-    },
-  },
-  mounted() {
-    const token = this.$storage.get('Token')
-    if (!token) {
-      this.$router.push({ path: '/login', query: { redirect: '/front/storeup' } })
-      return
-    }
-    this.getList()
-  },
-  methods: {
-    resolveUploadUrl,
-    formatRelative,
-    getList() {
-      this.loading = true
-      this.loadError = false
-      return this.$http({ url: 'storeup/list?page=1&limit=100', method: 'get' })
-        .then(({ data }) => {
-          if (data && data.code === 0) this.dataList = data.data.list || []
-          else this.loadError = true
-        })
-        .catch(() => {
-          this.loadError = true
-        })
-        .finally(() => {
-          this.loading = false
-        })
-    },
-    goDetail(refid) {
-      this.$router.push({
-        path: '/front/meishijianshang/detail',
-        query: { id: refid, returnTo: this.$route.fullPath },
-      })
-    },
-    deleteStoreup(id) {
-      this.$confirm('确定取消收藏？', '提示', { type: 'warning' })
-        .then(() => {
-          return this.$http({ url: 'storeup/delete', method: 'post', data: [id] })
-        })
-        .then(({ data }) => {
-          if (data && data.code === 0) {
-            this.$message.success('已取消收藏')
-            this.getList()
-          }
-        })
-        .catch(() => {})
-    },
-  },
+const router = useRouter()
+const route = useRoute()
+
+const dataList = ref([])
+const loading = ref(true)
+const loadError = ref(false)
+
+const empty = computed(() => c('empty.storeup'))
+const errorTitle = computed(() => c('error.load').split(' — ')[0])
+const errorSub = computed(() => c('error.load').split(' — ')[1])
+
+function getList() {
+  loading.value = true
+  loadError.value = false
+  return http({ url: 'storeup/list?page=1&limit=100', method: 'get' })
+    .then(({ data }) => {
+      if (data && data.code === 0) dataList.value = data.data.list || []
+      else loadError.value = true
+    })
+    .catch(() => {
+      loadError.value = true
+    })
+    .finally(() => {
+      loading.value = false
+    })
 }
+
+function goDetail(refid) {
+  router.push({
+    path: '/front/meishijianshang/detail',
+    query: { id: refid, returnTo: route.fullPath },
+  })
+}
+
+async function deleteStoreup(id) {
+  try {
+    await ElMessageBox.confirm('确定取消收藏？', '提示', { type: 'warning' })
+  } catch {
+    return
+  }
+  try {
+    const { data } = await http({ url: 'storeup/delete', method: 'post', data: [id] })
+    if (data && data.code === 0) {
+      ElMessage.success('已取消收藏')
+      getList()
+    } else {
+      ElMessage.error((data && data.msg) || '取消失败')
+    }
+  } catch {
+    ElMessage.error('取消失败，请重试')
+  }
+}
+
+onMounted(() => {
+  if (!authState.token) {
+    router.push({ path: '/login', query: { redirect: '/front/storeup' } })
+    return
+  }
+  getList()
+})
 </script>
 
 <style lang="scss" scoped>

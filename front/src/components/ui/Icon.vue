@@ -15,7 +15,7 @@
   </span>
 </template>
 
-<script>
+<script setup>
 import { computed } from 'vue'
 
 // 内置一组最常用的极简线性图标（避免引入 lucide 依赖）。
@@ -73,23 +73,17 @@ const PATHS = {
     '<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H17v12l-3.34 7A2 2 0 0 1 11.84 22.5 2 2 0 0 1 9 19.5Z"/>',
 }
 
-export default {
-  name: 'UiIcon',
-  props: {
-    name: { type: String, required: true },
-    size: { type: [Number, String], default: 18 },
-    strokeWidth: { type: [Number, String], default: 1.6 },
-    spin: { type: Boolean, default: false },
-  },
-  setup(props) {
-    const iconBody = computed(() => PATHS[props.name] || '')
-    const sizeStyle = computed(() => {
-      const n = typeof props.size === 'number' ? `${props.size}px` : props.size
-      return { width: n, height: n, 'font-size': n }
-    })
-    return { iconBody, sizeStyle }
-  },
-}
+const props = defineProps({
+  name: { type: String, required: true },
+  size: { type: [Number, String], default: 18 },
+  strokeWidth: { type: [Number, String], default: 1.6 },
+  spin: { type: Boolean, default: false },
+})
+const iconBody = computed(() => PATHS[props.name] || '')
+const sizeStyle = computed(() => {
+  const n = typeof props.size === 'number' ? `${props.size}px` : props.size
+  return { width: n, height: n, 'font-size': n }
+})
 </script>
 
 <style lang="scss" scoped>

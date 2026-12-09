@@ -204,18 +204,79 @@
   </PageShell>
 </template>
 
-<script>
+<script setup>
 import PageShell from '@/components/ui/PageShell.vue'
 import UiIcon from '@/components/ui/Icon.vue'
 import AiSummaryCard from '@/components/front/AiSummaryCard.vue'
 import { useFoodDetail } from '@/composables/useFoodDetail'
 
-export default {
-  components: { PageShell, UiIcon, AiSummaryCard },
-  setup() {
-    return useFoodDetail()
-  },
-}
+const {
+  detailData,
+  pageLoading,
+  loadError,
+  isLogin,
+  isThumb,
+  isCrazy,
+  isCollected,
+  isFriend,
+  isOwnPost,
+  actionLoading,
+  commentContent,
+  commentSubmitting,
+  commentList,
+  commentLoadError,
+  collectId,
+  sanitizedIntro,
+  firstImage,
+  notFoundTitle,
+  notFoundSub,
+  toastLogin,
+  backLabel,
+  backTarget,
+  formatRelative,
+  formatPrice,
+  getComment,
+  thumbUp,
+  crazy,
+  collect,
+  addFriend,
+  submitComment,
+  goLogin,
+  goBack,
+  avatarText,
+  reload,
+} = useFoodDetail()
+
+// 暴露给测试与父级ref：单测通过组件实例驱动状态，此处集中声明暴露面
+defineExpose({
+  detailData,
+  pageLoading,
+  loadError,
+  isLogin,
+  isThumb,
+  isCrazy,
+  isCollected,
+  isFriend,
+  isOwnPost,
+  actionLoading,
+  commentContent,
+  commentSubmitting,
+  commentList,
+  commentLoadError,
+  collectId,
+  sanitizedIntro,
+  firstImage,
+  backLabel,
+  backTarget,
+  getComment,
+  thumbUp,
+  crazy,
+  collect,
+  addFriend,
+  submitComment,
+  goLogin,
+  goBack,
+})
 </script>
 
 <style lang="scss" scoped src="./FrontDetail.scss"></style>

@@ -139,102 +139,90 @@
   </div>
 </template>
 
-<script>
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { resolveUploadUrl } from '@/utils/utils'
 import UiIcon from '@/components/ui/Icon.vue'
+import http from '@/utils/http'
+import { authState, clearAuth } from '@/utils/authState'
 
-export default {
-  components: { UiIcon },
-  data() {
-    return {
-      isLogin: false,
-      role: '',
-      userName: '',
-      swiperList: [],
-      stats: { food: '—', view: '—', friend: '—' },
-    }
-  },
-  computed: {
-    isAdmin() {
-      return this.isLogin && this.role === '管理员'
-    },
-    isUser() {
-      return this.isLogin && this.role === '用户'
-    },
-    heroImageStyle() {
-      const url = this.swiperList[0]?.value ? resolveUploadUrl(this.swiperList[0].value) : ''
-      return {
-        backgroundImage: url
-          ? `linear-gradient(rgba(22,20,19,.35), rgba(22,20,19,.55)), url(${url})`
-          : 'linear-gradient(135deg, #2a2520 0%, #161413 100%)',
-      }
-    },
-    heroEyebrow() {
-      return this.swiperList[0]?.name || '今日甄选'
-    },
-    heroTitle() {
-      return this.swiperList[0]?.name ? '这张图来自同学上传' : '校园周边的味道'
-    },
-  },
-  mounted() {
-    this.checkLogin()
-    this.getSwiper()
-    this.loadStats()
-  },
-  methods: {
-    resolveUploadUrl,
-    isActive(path, exact = false) {
-      return exact ? this.$route.path === path : this.$route.path.startsWith(path)
-    },
-    checkLogin() {
-      const token = this.$storage.get('Token')
-      this.isLogin = !!token
-      this.role = this.$storage.get('role') || ''
-      this.userName = this.$storage.get('adminName') || ''
-    },
-    getSwiper() {
-      this.$http({ url: 'config/list', method: 'get' })
-        .then(({ data }) => {
-          if (data && data.code === 0) this.swiperList = data.data.list || []
-        })
-        .catch(() => {})
-    },
-    async loadStats() {
-      const tasks = [this.countOf('meishijianshang', 'food'), this.countOf('yonghu', 'friend')]
-      try {
-        const { data } = await this.$http({
-          url: 'meishijianshang/list?page=1&limit=1000',
-          method: 'get',
-        })
-        if (data?.code === 0) {
-          const total = (data.data?.list || []).reduce((s, x) => s + (Number(x.clicknum) || 0), 0)
-          this.stats.view = total.toLocaleString()
-        }
-      } catch {}
-      await Promise.all(tasks)
-    },
-    async countOf(table, key) {
-      try {
-        const { data } = await this.$http({ url: `${table}/list?page=1&limit=1`, method: 'get' })
-        if (data?.code === 0) this.stats[key] = (data.data?.total ?? 0).toLocaleString()
-      } catch {}
-    },
-    goLogin() {
-      this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } })
-    },
-    goRegister() {
-      this.$router.push('/register')
-    },
-    logout() {
-      this.$storage.remove('Token')
-      this.$storage.remove('role')
-      this.$storage.remove('adminName')
-      this.$storage.remove('sessionTable')
-      this.isLogin = false
-      this.$router.push('/front')
-    },
-  },
+const router = useRouter()
+const route = useRoute()
+
+const swiperList = ref([])
+const stats = ref({ food: '—', view: '—', friend: '—' })
+
+const isLogin = computed(() => !!authState.token)
+const role = computed(() => authState.role)
+const userName = computed(() => authState.adminName)
+const isAdmin = computed(() => isLogin.value && role.value === '管理员')
+const isUser = computed(() => isLogin.value && role.value === '用户')
+
+const heroImageStyle = computed(() => {
+  const url = swiperList.value[0]?.value ? resolveUploadUrl(swiperList.value[0].value) : ''
+  return {
+    backgroundImage: url
+      ? `linear-gradient(rgba(22,20,19,.35), rgba(22,20,19,.55)), url(${url})`
+      : 'linear-gradient(135deg, #2a2520 0%, #161413 100%)',
+  }
+})
+const heroEyebrow = computed(() => swiperList.value[0]?.name || '今日甄选')
+const heroTitle = computed(() =>
+  swiperList.value[0]?.name ? '这张图来自同学上传' : '校园周边的味道',
+)
+
+function isActive(path, exact = false) {
+  return exact ? route.path === path : route.path.startsWith(path)
 }
+
+function getSwiper() {
+  http({ url: 'config/list', method: 'get' })
+    .then(({ data }) => {
+      if (data && data.code === 0) swiperList.value = data.data.list || []
+    })
+    .catch(() => {})
+}
+
+async function loadStats() {
+  const tasks = [countOf('meishijianshang', 'food'), countOf('yonghu', 'friend')]
+  try {
+    const { data } = await http({
+      url: 'meishijianshang/list?page=1&limit=1000',
+      method: 'get',
+    })
+    if (data?.code === 0) {
+      const total = (data.data?.list || []).reduce((s, x) => s + (Number(x.clicknum) || 0), 0)
+      stats.value.view = total.toLocaleString()
+    }
+  } catch {}
+  await Promise.all(tasks)
+}
+
+async function countOf(table, key) {
+  try {
+    const { data } = await http({ url: `${table}/list?page=1&limit=1`, method: 'get' })
+    if (data?.code === 0) stats.value[key] = (data.data?.total ?? 0).toLocaleString()
+  } catch {}
+}
+
+function goLogin() {
+  router.push({ path: '/login', query: { redirect: route.fullPath } })
+}
+
+function goRegister() {
+  router.push('/register')
+}
+
+function logout() {
+  clearAuth()
+  router.push('/front')
+}
+
+onMounted(() => {
+  getSwiper()
+  loadStats()
+})
 </script>
 
 <style lang="scss" scoped>

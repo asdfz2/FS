@@ -64,42 +64,53 @@
   </section>
 </template>
 
-<script>
-import { computed, toRef } from 'vue'
+<script setup>
+import { computed, onBeforeUnmount, toRef } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useAiSummary } from '@/composables/useAiSummary'
 import { renderMarkdown } from '@/utils/markdown'
 
-export default {
-  name: 'AiSummaryCard',
-  props: {
-    contentId: { type: [String, Number], required: true },
-  },
-  setup(props) {
-    const summary = useAiSummary(toRef(props, 'contentId'))
-    const renderedHtml = computed(() =>
-      summary.summaryMd.value ? renderMarkdown(summary.summaryMd.value) : '',
-    )
-    summary.load()
-    return { ...summary, renderedHtml }
-  },
-  methods: {
-    onGenerate() {
-      this.generate()
-    },
-    onCancel() {
-      this.cancel()
-    },
-    onRetry() {
-      this.retry()
-    },
-    onGoLogin() {
-      this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } })
-    },
-  },
-  beforeUnmount() {
-    this.cancel()
-  },
+const props = defineProps({
+  contentId: { type: [String, Number], required: true },
+})
+
+const summary = useAiSummary(toRef(props, 'contentId'))
+const {
+  status,
+  summaryMd,
+  streamedText,
+  meta,
+  errorMsg,
+  isLoggedIn,
+  hasCache,
+  generate,
+  cancel,
+  retry,
+} = summary
+const renderedHtml = computed(() =>
+  summaryMd.value ? renderMarkdown(summaryMd.value) : '',
+)
+summary.load()
+
+const router = useRouter()
+const route = useRoute()
+
+function onGenerate() {
+  generate()
 }
+function onCancel() {
+  cancel()
+}
+function onRetry() {
+  retry()
+}
+function onGoLogin() {
+  router.push({ path: '/login', query: { redirect: route.fullPath } })
+}
+
+onBeforeUnmount(() => {
+  cancel()
+})
 </script>
 
 <style lang="scss" scoped>

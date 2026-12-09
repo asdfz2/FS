@@ -147,9 +147,12 @@
   </PageShell>
 </template>
 
-<script>
+<script setup>
+import { computed, onMounted, reactive, ref } from 'vue'
+import { ElMessage } from 'element-plus'
 import PageHead from '@/components/ui/PageHead.vue'
 import PageShell from '@/components/ui/PageShell.vue'
+import http from '@/utils/http'
 
 const emptyForm = () => ({
   id: null,
@@ -164,118 +167,115 @@ const emptyForm = () => ({
   shangpinjiage: '',
 })
 
-export default {
-  components: { PageHead, PageShell },
-  data() {
-    return {
-      recommendations: [1, 2, 3, 4, 5],
-      form: emptyForm(),
-      mine: [],
-      listLoading: true,
-      listError: false,
-      submitting: false,
-      editingId: null,
-      rules: {
-        meishimingcheng: [{ required: true, message: '请填写美食名称', trigger: 'blur' }],
-        meishileibie: [{ required: true, message: '请填写美食类别', trigger: 'blur' }],
-        shangpusuozaidi: [{ required: true, message: '请填写商铺位置', trigger: 'blur' }],
-        meishijieshao: [
-          { required: true, message: '请填写推荐理由', trigger: 'blur' },
-          { min: 20, message: '推荐理由至少 20 个字', trigger: 'blur' },
-        ],
-      },
-    }
-  },
-  computed: {
-    counts() {
-      return this.mine.reduce(
-        (result, item) => {
-          if (item.auditStatus === 'PENDING') result.pending += 1
-          if (item.auditStatus === 'APPROVED') result.approved += 1
-          if (item.auditStatus === 'REJECTED') result.rejected += 1
-          return result
-        },
-        { pending: 0, approved: 0, rejected: 0 },
-      )
-    },
-  },
-  mounted() {
-    this.loadMine()
-  },
-  methods: {
-    statusLabel(status) {
-      return (
-        {
-          PENDING: '待审核',
-          APPROVED: '已通过',
-          REJECTED: '需修改',
-        }[status] || '未知状态'
-      )
-    },
-    handleImages(value) {
-      this.form.meishizhaopian = value
-    },
-    async loadMine() {
-      this.listLoading = true
-      this.listError = false
-      try {
-        const { data } = await this.$http({
-          url: 'meishijianshang/mine?page=1&limit=100',
-          method: 'get',
-        })
-        if (data?.code === 0) {
-          this.mine = data.data?.list || []
-        } else {
-          this.listError = true
-        }
-      } catch {
-        this.listError = true
-      } finally {
-        this.listLoading = false
-      }
-    },
-    editRejected(item) {
-      this.editingId = item.id
-      this.form = {
-        ...emptyForm(),
-        ...item,
-        id: item.id,
-        contentVersion: item.contentVersion,
-      }
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
-    },
-    resetForm() {
-      this.editingId = null
-      this.form = emptyForm()
-      this.$refs.formRef?.clearValidate()
-    },
-    submit() {
-      this.$refs.formRef?.validate(async (valid) => {
-        if (!valid || this.submitting) return
-        this.submitting = true
-        try {
-          const { data } = await this.$http({
-            url: this.editingId ? 'meishijianshang/resubmit' : 'meishijianshang/add',
-            method: 'post',
-            data: this.form,
-          })
-          if (data?.code !== 0) {
-            this.$message.error(data?.msg || '提交失败')
-            return
-          }
-          this.$message.success(this.editingId ? '已重新提交审核' : '投稿已提交审核')
-          this.resetForm()
-          await this.loadMine()
-        } catch {
-          this.$message.error('提交失败，请检查网络后重试')
-        } finally {
-          this.submitting = false
-        }
-      })
-    },
-  },
+const recommendations = [1, 2, 3, 4, 5]
+const form = reactive(emptyForm())
+const mine = ref([])
+const listLoading = ref(true)
+const listError = ref(false)
+const submitting = ref(false)
+const editingId = ref(null)
+const formRef = ref(null)
+
+const rules = {
+  meishimingcheng: [{ required: true, message: '请填写美食名称', trigger: 'blur' }],
+  meishileibie: [{ required: true, message: '请填写美食类别', trigger: 'blur' }],
+  shangpusuozaidi: [{ required: true, message: '请填写商铺位置', trigger: 'blur' }],
+  meishijieshao: [
+    { required: true, message: '请填写推荐理由', trigger: 'blur' },
+    { min: 20, message: '推荐理由至少 20 个字', trigger: 'blur' },
+  ],
 }
+
+const counts = computed(() =>
+  mine.value.reduce(
+    (result, item) => {
+      if (item.auditStatus === 'PENDING') result.pending += 1
+      if (item.auditStatus === 'APPROVED') result.approved += 1
+      if (item.auditStatus === 'REJECTED') result.rejected += 1
+      return result
+    },
+    { pending: 0, approved: 0, rejected: 0 },
+  ),
+)
+
+function statusLabel(status) {
+  return (
+    {
+      PENDING: '待审核',
+      APPROVED: '已通过',
+      REJECTED: '需修改',
+    }[status] || '未知状态'
+  )
+}
+
+function handleImages(value) {
+  form.meishizhaopian = value
+}
+
+async function loadMine() {
+  listLoading.value = true
+  listError.value = false
+  try {
+    const { data } = await http({
+      url: 'meishijianshang/mine?page=1&limit=100',
+      method: 'get',
+    })
+    if (data?.code === 0) {
+      mine.value = data.data?.list || []
+    } else {
+      listError.value = true
+    }
+  } catch {
+    listError.value = true
+  } finally {
+    listLoading.value = false
+  }
+}
+
+function editRejected(item) {
+  editingId.value = item.id
+  Object.assign(form, emptyForm(), item, {
+    id: item.id,
+    contentVersion: item.contentVersion,
+  })
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' })
+}
+
+function resetForm() {
+  editingId.value = null
+  Object.assign(form, emptyForm())
+  formRef.value?.clearValidate()
+}
+
+function submit() {
+  formRef.value?.validate(async (valid) => {
+    if (!valid || submitting.value) return
+    submitting.value = true
+    try {
+      const { data } = await http({
+        url: editingId.value ? 'meishijianshang/resubmit' : 'meishijianshang/add',
+        method: 'post',
+        data: form,
+      })
+      if (data?.code !== 0) {
+        ElMessage.error(data?.msg || '提交失败')
+        return
+      }
+      ElMessage.success(editingId.value ? '已重新提交审核' : '投稿已提交审核')
+      resetForm()
+      await loadMine()
+    } catch {
+      ElMessage.error('提交失败，请检查网络后重试')
+    } finally {
+      submitting.value = false
+    }
+  })
+}
+
+onMounted(() => {
+  loadMine()
+})
 </script>
 
 <style lang="scss" scoped>
