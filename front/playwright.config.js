@@ -3,8 +3,8 @@ import { existsSync } from 'node:fs'
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173'
 const localChromium = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH ||
-  (process.platform === 'win32'
-    ? 'C:\\Users\\DU\\AppData\\Local\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe'
+  (process.platform === 'win32' && process.env.LOCALAPPDATA
+    ? `${process.env.LOCALAPPDATA}\\ms-playwright\\chromium-1248\\chrome-win64\\chrome.exe`
     : '')
 
 export default defineConfig({

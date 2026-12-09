@@ -139,9 +139,10 @@ public class DefaultuserController {
     	if(user==null) {
     		return R.error("账号不存在");
     	}
-        user.setMima(ENCODER.encode("***REDACTED***"));
+        String newPass = CommonUtil.getRandomString(12);
+        user.setMima(ENCODER.encode(newPass));
         defaultuserService.updateById(user);
-        return R.ok("密码已重置");
+        return R.ok("密码已重置").put("newPassword", newPass);
     }
 
 

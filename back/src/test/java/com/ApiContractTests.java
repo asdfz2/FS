@@ -89,13 +89,13 @@ class ApiContractTests {
         admin.setId(1L);
         admin.setUsername("admin");
         admin.setRole("管理员");
-        admin.setPassword(new BCryptPasswordEncoder().encode("***REDACTED***"));
+        admin.setPassword(new BCryptPasswordEncoder().encode("TestPass!2026"));
         when(userService.selectOne(any(EntityWrapper.class))).thenReturn(admin);
         when(tokenService.generateToken(1L, "admin", "users", "管理员")).thenReturn("admin-token");
 
         mockMvc.perform(post("/users/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"admin\",\"password\":\"***REDACTED***\"}"))
+                        .content("{\"username\":\"admin\",\"password\":\"TestPass!2026\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.token").value("admin-token"));

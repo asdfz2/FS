@@ -105,10 +105,11 @@ public class UserController{
 	    	if(user==null) {
 	    		return R.error("账号不存在");
 	    	}
-	    	String newPass = "***REDACTED***";
+	    	// 随机临时密码，不再使用任何写死口令；管理员从响应中读到后转告本人
+	    	String newPass = CommonUtil.getRandomString(12);
 	    	user.setPassword(ENCODER.encode(newPass));
 	        userService.updateById(user);
-	        return R.ok("密码已重置");
+	        return R.ok("密码已重置").put("newPassword", newPass);
 	    }
 	
 	/**

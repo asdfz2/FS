@@ -43,7 +43,7 @@ describe('login flow', () => {
     const { wrapper, storage, replace } = createWrapper()
     wrapper.vm.rulesForm = {
       username: 'admin',
-      password: '***REDACTED***',
+      password: 'TestPass!2026',
       role: '管理员',
     }
 
@@ -53,7 +53,7 @@ describe('login flow', () => {
       expect.objectContaining({
         url: 'users/login',
         method: 'post',
-        data: { username: 'admin', password: '***REDACTED***' },
+        data: { username: 'admin', password: 'TestPass!2026' },
       }),
     )
     expect(storage.get('Token')).toBe('admin-token')

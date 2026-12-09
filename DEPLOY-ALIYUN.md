@@ -45,7 +45,7 @@ docker compose logs -f app   # 看到 Started SpringbootSchemaApplication 即成
 
 ## 三、上线前必做（安全）
 
-1. **改掉演示密码**。仓库和 README 里有公开的演示账号口令（管理员 `admin / ***REDACTED***`，普通用户见 README 演示账号表）。存量库先执行迁移 `sql/migrations/20261209_rotate_seed_passwords.sql` 轮换旧种子口令，然后登录后台改密，或直接改库：
+1. **改掉演示密码**。种子账号口令不写入仓库（见 README 演示账号表用户名清单）。存量库先执行迁移 `sql/migrations/20261209_rotate_seed_passwords.sql` 轮换为私有口令并妥善保管，然后登录后台改密，或直接改库：
 
    ```bash
    # 先本地生成 BCrypt 哈希（保留 $2 开头完整字符串），然后：
@@ -160,8 +160,8 @@ docker cp /tmp/dist/. fs-web-1:/usr/share/nginx/html/
 
 ### 5. 线上实测清单
 
-1. 浏览器打开 `http://<server-ip>/#/front/meishijianshang/detail?id=22`，确认评论区上方出现「AI 食客共识」卡片（未登录可见缓存，按钮为「登录后可生成」）
-2. 登录 `用户1 / ***REDACTED***`，卡片变为「生成共识」（无缓存时）/「重新生成」（有缓存时）
+1. 浏览器打开 `http://<你的公网IP>/#/front/meishijianshang/detail?id=22`，确认评论区上方出现「AI 食客共识」卡片（未登录可见缓存，按钮为「登录后可生成」）
+2. 登录 `用户1`（口令由维护者保管），卡片变为「生成共识」（无缓存时）/「重新生成」（有缓存时）
 3. 点生成 → 看到逐字流式渲染 → 完成后显示四段 Markdown 摘要（综合评价/优点/缺点/适合谁，结尾「（由 AI 生成，仅供参考）」）
 4. 刷新页面 → 直接读缓存，秒开，不再调用模型
 5. 过期演示：发一条新评论 → 刷新 → 卡片出现「评论数已变化……可能已过期」→ 点「重新生成」→ 摘要恢复

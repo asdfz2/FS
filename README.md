@@ -6,7 +6,7 @@
 
 源码：[github.com/asdfz2/FS](https://github.com/asdfz2/FS)
 
-在线 Demo：<http://<server-ip>>
+在线 Demo：<http://<你的服务器IP>>
 
 ## 技术栈
 
@@ -85,14 +85,14 @@ npm install
 npm run dev
 ```
 
-演示账号（种子口令，每个账号独立，部署到公网后必须立即改密；存量库执行 `sql/migrations/20261209_rotate_seed_passwords.sql` 轮换）：
+演示账号（种子口令不写入仓库，由维护者保管；存量库执行 `sql/migrations/20261209_rotate_seed_passwords.sql` 轮换为私有口令，部署到公网后必须立即改密）：
 
 | 角色 | 用户名 | 密码 |
 | --- | --- | --- |
-| 管理员 | `admin` | `***REDACTED***` |
-| 普通用户 | `用户1` | `***REDACTED***` |
+| 管理员 | `admin` | 不入库 |
+| 普通用户 | `用户1` | 不入库 |
 
-其余种子账号口令同为演示值：`yonghu` 表用户3–6 为 `***REDACTED***`…`***REDACTED***`，账号 `1`/`2` 为 `***REDACTED***`/`***REDACTED***`；`defaultuser` 表用户名1–6 为 `***REDACTED***`…`***REDACTED***`。
+其余种子账号（`yonghu` 表用户3–6、账号 `1`/`2`，`defaultuser` 表用户名1–6）口令同样不入库。
 
 ## 检查命令
 
