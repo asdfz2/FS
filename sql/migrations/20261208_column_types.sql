@@ -24,7 +24,9 @@ PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 -- 2) addtime timestamp → datetime（9 张业务表）
 SET @ddl = IF(
     (SELECT DATA_TYPE FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='config' AND COLUMN_NAME='addtime') = 'datetime',
+     WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='config' AND COLUMN_NAME='addtime') = 'datetime'
+     OR (SELECT COUNT(1) FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='config' AND COLUMN_NAME='addtime') = 0,
     'SELECT 1', 'ALTER TABLE config MODIFY addtime datetime NOT NULL DEFAULT CURRENT_TIMESTAMP');
 PREPARE stmt FROM @ddl; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
