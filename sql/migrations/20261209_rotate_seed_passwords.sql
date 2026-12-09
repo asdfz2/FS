@@ -1,5 +1,7 @@
 -- 轮换演示种子口令：每个账号独立口令与独立盐，执行后请立即在后台改密。
 -- 本文件与 FS.sql 的新种子保持一致；口令明文见 README「演示账号」表。
+-- 必须先设字符集：中文用户名在默认连接字符集下匹配不上会静默更新 0 行
+SET NAMES utf8mb4;
 DELETE FROM `token`;
 UPDATE `users` SET `password`='$2b$10$2Aen78pKqFIYBMWc10.cDe8SCNek9qTJOOwW8b5k1De.kWj2dxpRO' WHERE `username`='admin';
 UPDATE `yonghu` SET `mima`='$2b$10$fb5hcXZfUnqly.Rbo8KCROQLGOtV8CJbeiOSRk/6M1aBBjr9ebgma' WHERE `yonghuming`='用户1';
