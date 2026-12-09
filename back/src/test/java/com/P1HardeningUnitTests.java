@@ -20,12 +20,15 @@ import com.controller.StoreupController;
 import com.entity.EIException;
 import com.entity.MeishijianshangEntity;
 import com.entity.MeishijianshangVoteEntity;
+import com.dao.TokenDao;
 import com.entity.StoreupEntity;
+import com.entity.TokenEntity;
 import com.entity.YonghuEntity;
 import com.exception.GlobalExceptionHandler;
 import com.service.MeishijianshangService;
 import com.service.MeishijianshangVoteService;
 import com.service.StoreupService;
+import com.service.impl.TokenServiceImpl;
 import com.utils.LoginGuard;
 import com.utils.MPUtil;
 import com.utils.Query;
@@ -146,6 +149,35 @@ class P1HardeningUnitTests {
         R result = new GlobalExceptionHandler().handleEIException(new EIException("参数不合法", 400));
         assertEquals(400, result.get("code"));
         assertEquals("参数不合法", result.get("msg"));
+    }
+
+    @Test
+    void tokenRenewsSlidingWhenNearExpiryOnly() {
+        TokenDao dao = mock(TokenDao.class);
+        TokenServiceImpl service = new TokenServiceImpl();
+        ReflectionTestUtils.setField(service, "baseMapper", dao);
+        long now = System.currentTimeMillis();
+
+        TokenEntity soon = new TokenEntity();
+        soon.setToken("tok-soon");
+        soon.setExpiratedtime(new java.util.Date(now + 60 * 60 * 1000L));
+        // MP2 的 ServiceImpl.selectOne 底层走 baseMapper.selectList，stub 这一层
+        TokenEntity[] current = {soon};
+        when(dao.selectList(any())).thenAnswer(inv -> java.util.List.of(current[0]));
+        when(dao.updateById(any(TokenEntity.class))).thenReturn(1);
+
+        TokenEntity renewed = service.getTokenEntity("tok-soon");
+        assertTrue(renewed.getExpiratedtime().getTime() > now + 6L * 24 * 3600 * 1000);
+
+        TokenEntity plenty = new TokenEntity();
+        long plentyExpiry = now + 6L * 24 * 3600 * 1000;
+        plenty.setToken("tok-plenty");
+        plenty.setExpiratedtime(new java.util.Date(plentyExpiry));
+        current[0] = plenty;
+
+        TokenEntity untouched = service.getTokenEntity("tok-plenty");
+        assertEquals(plentyExpiry, untouched.getExpiratedtime().getTime());
+        verify(dao, org.mockito.Mockito.times(1)).updateById(any(TokenEntity.class));
     }
 
     @Test

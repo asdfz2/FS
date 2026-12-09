@@ -52,13 +52,17 @@ public class TokenServiceImpl extends ServiceImpl<TokenDao, TokenEntity> impleme
 	    	return pageUtil;
 	}
 
+	/** 登录态总有效期 7 天；活跃用户通过滑动续期保持登录，闲置满 7 天仍需重新登录 */
+	private static final int TOKEN_TTL_DAYS = 7;
+	private static final long RENEW_THRESHOLD_MILLIS = 24L * 60 * 60 * 1000;
+
 	@Override
 	public String generateToken(Long userid,String username, String tableName, String role) {
 		TokenEntity tokenEntity = this.selectOne(new EntityWrapper<TokenEntity>().eq("userid", userid).eq("role", role));
 		String token = CommonUtil.getRandomString(32);
-		Calendar cal = Calendar.getInstance();   
-    	cal.setTime(new Date());   
-    	cal.add(Calendar.HOUR_OF_DAY, 1);
+		Calendar cal = Calendar.getInstance();
+    	cal.setTime(new Date());
+    	cal.add(Calendar.DAY_OF_MONTH, TOKEN_TTL_DAYS);
 		if(tokenEntity!=null) {
 			tokenEntity.setToken(token);
 			tokenEntity.setExpiratedtime(cal.getTime());
@@ -72,8 +76,17 @@ public class TokenServiceImpl extends ServiceImpl<TokenDao, TokenEntity> impleme
 	@Override
 	public TokenEntity getTokenEntity(String token) {
 		TokenEntity tokenEntity = this.selectOne(new EntityWrapper<TokenEntity>().eq("token", token));
-		if(tokenEntity == null || tokenEntity.getExpiratedtime().getTime()<new Date().getTime()) {
+		long now = System.currentTimeMillis();
+		if(tokenEntity == null || tokenEntity.getExpiratedtime().getTime() < now) {
 			return null;
+		}
+		// 滑动续期：剩余不足 1 天时顺延到满 7 天，避免每个请求都写库
+		if (tokenEntity.getExpiratedtime().getTime() - now < RENEW_THRESHOLD_MILLIS) {
+			Calendar cal = Calendar.getInstance();
+			cal.setTime(new Date(now));
+			cal.add(Calendar.DAY_OF_MONTH, TOKEN_TTL_DAYS);
+			tokenEntity.setExpiratedtime(cal.getTime());
+			this.updateById(tokenEntity);
 		}
 		return tokenEntity;
 	}
