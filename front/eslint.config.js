@@ -21,7 +21,8 @@ export default [
       'no-unused-vars': 'warn',
       'no-empty': ['error', { allowEmptyCatch: true }],
       'vue/multi-word-component-names': 'off',
-      'vue/no-v-html': 'off',
+      // 重新开启：v-html 是 XSS 高风险面，必须由每处显式标注「已净化」豁免
+      'vue/no-v-html': 'error',
       'vue/no-mutating-props': 'warn'
     }
   },

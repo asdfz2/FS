@@ -1,8 +1,5 @@
 package com.controller;
 
-import java.io.File;
-import java.io.FileNotFoundException;
-import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -12,107 +9,41 @@ import java.util.List;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
-import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.ResourceUtils;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.annotation.IgnoreAuth;
-import com.baidu.aip.face.AipFace;
-import com.baidu.aip.face.MatchRequest;
-import com.baidu.aip.util.Base64Util;
+import com.annotation.RequireAdmin;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.baomidou.mybatisplus.mapper.Wrapper;
-import com.entity.ConfigEntity;
 import com.service.CommonService;
-import com.service.ConfigService;
-import com.utils.BaiduUtil;
-import com.utils.FileUtil;
 import com.utils.R;
+import com.utils.SqlIdentifierGuard;
 
 /**
  * 通用接口
  */
 @RestController
 public class CommonController{
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(CommonController.class);
 	@Autowired
 	private CommonService commonService;
 	
-	@Autowired
-	private ConfigService configService;
 	
-	private static AipFace client = null;
-	
-	private static String BAIDU_DITU_AK = null;
-	
-	@RequestMapping("/location")
-	public R location(String lng,String lat) {
-		if(BAIDU_DITU_AK==null) {
-			BAIDU_DITU_AK = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "baidu_ditu_ak")).getValue();
-			if(BAIDU_DITU_AK==null) {
-				return R.error("请在配置管理中正确配置baidu_ditu_ak");
-			}
-		}
-		Map<String, String> map = BaiduUtil.getCityByLonLat(BAIDU_DITU_AK, lng, lat);
-		return R.ok().put("data", map);
-	}
-	
-	/**
-	 * 人脸比对
-	 * 
-	 * @param face1 人脸1
-	 * @param face2 人脸2
-	 * @return
-	 */
-	@RequestMapping("/matchFace")
-	public R matchFace(String face1, String face2) {
-		if(client==null) {
-			/*String AppID = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "AppID")).getValue();*/
-			String APIKey = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "APIKey")).getValue();
-			String SecretKey = configService.selectOne(new EntityWrapper<ConfigEntity>().eq("name", "SecretKey")).getValue();
-			String token = BaiduUtil.getAuth(APIKey, SecretKey);
-			if(token==null) {
-				return R.error("请在配置管理中正确配置APIKey和SecretKey");
-			}
-			client = new AipFace(null, APIKey, SecretKey);
-			client.setConnectionTimeoutInMillis(2000);
-			client.setSocketTimeoutInMillis(60000);
-		}
-		JSONObject res = null;
-		try {
-			File file1 = new File(ResourceUtils.getFile("classpath:static/upload").getAbsolutePath()+"/"+face1);
-			File file2 = new File(ResourceUtils.getFile("classpath:static/upload").getAbsolutePath()+"/"+face2);
-			String img1 = Base64Util.encode(FileUtil.FileToByte(file1));
-			String img2 = Base64Util.encode(FileUtil.FileToByte(file2));
-			MatchRequest req1 = new MatchRequest(img1, "BASE64");
-			MatchRequest req2 = new MatchRequest(img2, "BASE64");
-			ArrayList<MatchRequest> requests = new ArrayList<MatchRequest>();
-			requests.add(req1);
-			requests.add(req2);
-			res = client.match(requests);
-			System.out.println(res.get("result"));
-		} catch (FileNotFoundException e) {
-			e.printStackTrace();
-			return R.error("文件不存在");
-		} catch (IOException e) {
-			e.printStackTrace();
-		} 
-		return R.ok().put("data", com.alibaba.fastjson.JSONObject.parse(res.get("result").toString()));
-	}
-    
 	/**
 	 * 获取table表中的column列表(联动接口)
 	 * @param table
 	 * @param column
 	 * @return
 	 */
-	@IgnoreAuth
+	@RequireAdmin
 	@RequestMapping("/option/{tableName}/{columnName}")
 	public R getOption(@PathVariable("tableName") String tableName, @PathVariable("columnName") String columnName,String level,String parent) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "列名");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("table", tableName);
 		params.put("column", columnName);
@@ -132,9 +63,11 @@ public class CommonController{
 	 * @param column
 	 * @return
 	 */
-	@IgnoreAuth
+	@RequireAdmin
 	@RequestMapping("/follow/{tableName}/{columnName}")
 	public R getFollowByOption(@PathVariable("tableName") String tableName, @PathVariable("columnName") String columnName, @RequestParam String columnValue) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "列名");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("table", tableName);
 		params.put("column", columnName);
@@ -149,8 +82,10 @@ public class CommonController{
 	 * @param map
 	 * @return
 	 */
+	@RequireAdmin
 	@RequestMapping("/sh/{tableName}")
 	public R sh(@PathVariable("tableName") String tableName, @RequestBody Map<String, Object> map) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
 		map.put("table", tableName);
 		commonService.sh(map);
 		return R.ok();
@@ -164,10 +99,12 @@ public class CommonController{
 	 * @param map
 	 * @return
 	 */
-	@IgnoreAuth
+	@RequireAdmin
 	@RequestMapping("/remind/{tableName}/{columnName}/{type}")
 	public R remindCount(@PathVariable("tableName") String tableName, @PathVariable("columnName") String columnName, 
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "列名");
 		map.put("table", tableName);
 		map.put("column", columnName);
 		map.put("type", type);
@@ -200,9 +137,11 @@ public class CommonController{
 	/**
 	 * 单列求和
 	 */
-	@IgnoreAuth
+	@RequireAdmin
 	@RequestMapping("/cal/{tableName}/{columnName}")
 	public R cal(@PathVariable("tableName") String tableName, @PathVariable("columnName") String columnName) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "列名");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("table", tableName);
 		params.put("column", columnName);
@@ -213,9 +152,11 @@ public class CommonController{
 	/**
 	 * 分组统计
 	 */
-	@IgnoreAuth
+	@RequireAdmin
 	@RequestMapping("/group/{tableName}/{columnName}")
 	public R group(@PathVariable("tableName") String tableName, @PathVariable("columnName") String columnName) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "列名");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("table", tableName);
 		params.put("column", columnName);
@@ -226,9 +167,12 @@ public class CommonController{
 	/**
 	 * （按值统计）
 	 */
-	@IgnoreAuth
+	@RequireAdmin
 	@RequestMapping("/value/{tableName}/{xColumnName}/{yColumnName}")
 	public R value(@PathVariable("tableName") String tableName, @PathVariable("yColumnName") String yColumnName, @PathVariable("xColumnName") String xColumnName) {
+		SqlIdentifierGuard.requireAllowedTable(tableName);
+		SqlIdentifierGuard.requireSafeIdentifier(xColumnName, "X列名");
+		SqlIdentifierGuard.requireSafeIdentifier(yColumnName, "Y列名");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("table", tableName);
 		params.put("xColumn", xColumnName);

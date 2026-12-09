@@ -117,7 +117,7 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Delete, Edit, Plus, Refresh, Search, View } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -174,14 +174,24 @@ function buildSearchParams() {
   return params
 }
 
+let requestVersion = 0
+let activeController = null
+
 async function getDataList() {
+  const version = ++requestVersion
+  activeController?.abort()
+  const controller = new AbortController()
+  activeController = controller
+  const isCurrent = () => version === requestVersion && !controller.signal.aborted
   loading.value = true
   try {
     const { data } = await http({
       url: `${props.schema.endpoint}/page`,
       method: 'get',
       params: buildSearchParams(),
+      signal: controller.signal,
     })
+    if (!isCurrent()) return
     if (data?.code === 0) {
       items.value = data.data?.list || []
       total.value = data.data?.total || 0
@@ -191,13 +201,19 @@ async function getDataList() {
       ElMessage.error(data?.msg || '列表加载失败')
     }
   } catch {
+    if (!isCurrent()) return
     items.value = []
     total.value = 0
     ElMessage.error('列表加载失败')
   } finally {
-    loading.value = false
+    if (version === requestVersion) loading.value = false
   }
 }
+
+onBeforeUnmount(() => {
+  requestVersion += 1
+  activeController?.abort()
+})
 
 function search() {
   page.value = 1

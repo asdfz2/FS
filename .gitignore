@@ -79,3 +79,17 @@ _update_config.sql
 
 # ===== ZCode CLI local state =====
 .zcode/
+
+# ===== Local task artifacts & secrets (never bundle into the resume project) =====
+中间产物/
+.tmp_docx_duhe_20261102/
+.playwright-local/
+LocalLow/
+project_facts.json
+*.mp4
+poster_rotated.png
+poster_jobs_zoom.png
+AI生成共识.png
+新评论→已过期.png
+'
+20]

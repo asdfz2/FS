@@ -36,10 +36,10 @@ public class Query<T> extends LinkedHashMap<String, Object> {
         }
 
     
-        //防止SQL注入（因为sidx、order是通过拼接SQL实现排序的，会有SQL注入风险）
-        String sidx = SQLFilter.sqlInject(pageInfo.getSidx());
-        String order = SQLFilter.sqlInject(pageInfo.getOrder());
-        
+        //排序字段走标识符守卫（白名单校验），方向只认 asc/desc，不再用黑名单过滤
+        String sidx = sanitizeSortField(pageInfo.getSidx());
+        String order = sanitizeOrder(pageInfo.getOrder());
+
 
         //mybatis-plus分页
         this.page = new Page<>(currPage, limit);
@@ -55,21 +55,21 @@ public class Query<T> extends LinkedHashMap<String, Object> {
     public Query(Map<String, Object> params){
         this.putAll(params);
 
-        //分页参数
+        // 分页参数：原来是强转 String 再 parseInt，负数/超大值会让 Page 构造异常或一次拉全表
         if(params.get("page") != null){
-            currPage = Integer.parseInt((String)params.get("page"));
+            currPage = parsePositive(params.get("page"), currPage, 100000);
         }
         if(params.get("limit") != null){
-            limit = Integer.parseInt((String)params.get("limit"));
+            limit = parsePositive(params.get("limit"), limit, 1000);
         }
 
         this.put("offset", (currPage - 1) * limit);
         this.put("page", currPage);
         this.put("limit", limit);
 
-        //防止SQL注入（因为sidx、order是通过拼接SQL实现排序的，会有SQL注入风险）
-        String sidx = SQLFilter.sqlInject((String)params.get("sidx"));
-        String order = SQLFilter.sqlInject((String)params.get("order"));
+        //排序字段走标识符守卫（白名单校验），方向只认 asc/desc，不再用黑名单过滤
+        String sidx = sanitizeSortField((String)params.get("sidx"));
+        String order = sanitizeOrder((String)params.get("order"));
         this.put("sidx", sidx);
         this.put("order", order);
 
@@ -82,6 +82,27 @@ public class Query<T> extends LinkedHashMap<String, Object> {
             this.page.setAsc("ASC".equalsIgnoreCase(order));
         }
 
+    }
+
+    private static String sanitizeSortField(String sidx) {
+        if (StringUtils.isBlank(sidx)) {
+            return sidx;
+        }
+        return SqlIdentifierGuard.requireSafeIdentifier(sidx, "排序字段");
+    }
+
+    private static String sanitizeOrder(String order) {
+        return "desc".equalsIgnoreCase(order) ? "DESC" : "ASC";
+    }
+
+    private static int parsePositive(Object value, int defaultValue, int max) {
+        try {
+            int n = Integer.parseInt(String.valueOf(value));
+            if (n <= 0) return defaultValue;
+            return Math.min(n, max);
+        } catch (Exception e) {
+            return defaultValue;
+        }
     }
 
     public Page<T> getPage() {

@@ -19,6 +19,7 @@ import java.io.Serializable;
  */
 @TableName("yonghu")
 public class YonghuView  extends YonghuEntity implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(YonghuView.class);
 	private static final long serialVersionUID = 1L;
 
 	public YonghuView(){
@@ -29,7 +30,7 @@ public class YonghuView  extends YonghuEntity implements Serializable {
 			BeanUtils.copyProperties(this, yonghuEntity);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
  		
 	}

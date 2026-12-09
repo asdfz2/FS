@@ -52,4 +52,5 @@ mybatis-plus:
     call-setters-on-nulls: true
     #springboot 椤圭洰mybatis plus 璁剧疆 jdbcTypeForNull (oracle鏁版嵁搴撻渶閰嶇疆JdbcType.NULL, 榛樿鏄疧ther)
     jdbc-type-for-null: 'null'
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 生产环境禁止把 SQL 与参数（含身份证、密码哈希、AI prompt）打到 stdout
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl

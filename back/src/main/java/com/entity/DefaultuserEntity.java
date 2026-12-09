@@ -30,6 +30,7 @@ import com.baomidou.mybatisplus.enums.IdType;
  */
 @TableName("defaultuser")
 public class DefaultuserEntity<T> implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DefaultuserEntity.class);
 	private static final long serialVersionUID = 1L;
 
 
@@ -42,7 +43,7 @@ public class DefaultuserEntity<T> implements Serializable {
 			BeanUtils.copyProperties(this, t);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
 	}
 	
@@ -55,12 +56,14 @@ public class DefaultuserEntity<T> implements Serializable {
 	 * 用户名
 	 */
 					
+	@NotBlank(message = "用户名不能为空")
 	private String username;
 	
 	/**
 	 * 密码
 	 */
 					
+	@NotBlank(message = "密码不能为空")
 	private String mima;
 	
 	/**

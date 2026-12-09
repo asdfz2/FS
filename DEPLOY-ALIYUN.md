@@ -45,7 +45,7 @@ docker compose logs -f app   # 看到 Started SpringbootSchemaApplication 即成
 
 ## 三、上线前必做（安全）
 
-1. **改掉演示密码**。仓库和 README 里有公开的 `admin / ***REDACTED***`。登录后台改密，或直接改库：
+1. **改掉演示密码**。仓库和 README 里有公开的演示账号口令（管理员 `admin / ***REDACTED***`，普通用户见 README 演示账号表）。存量库先执行迁移 `sql/migrations/20261209_rotate_seed_passwords.sql` 轮换旧种子口令，然后登录后台改密，或直接改库：
 
    ```bash
    # 先本地生成 BCrypt 哈希（保留 $2 开头完整字符串），然后：
@@ -115,7 +115,7 @@ AI_API_KEY=<你在 OpenRouter 申请的 key，https://openrouter.ai/keys>
 AI_BASE_URL=https://openrouter.ai/api/v1
 # 线上推荐 baidu/ernie-5.5-flash-preview:free：直连实测 finish=stop、正文 205 字、中文四段结构稳定
 # openrouter/free 是路由型号，2026-11-13 实测会挑中递归/推理型小模型（recursive/flint-v1.0、liquid/lfm-3-1.7b 等），
-# 它们把 1024 token 全花在 reasoning 上、正文为空 —— 客户端已加 max_tokens=2048 + effort=low 兜底，但不如直接切到验证过的型号
+# 它们把 1024 token 全花在 reasoning 上、正文为空 —— 客户端已加 max_tokens=4096 + effort=low 兜底，但不如直接切到验证过的型号
 AI_MODEL=baidu/ernie-5.5-flash-preview:free
 AI_DAILY_LIMIT=100
 ```
@@ -180,7 +180,7 @@ docker cp /tmp/dist/. fs-web-1:/usr/share/nginx/html/
 | `nvidia/nemotron-3-ultra-550b-a55b:free` | 大参数，但默认 reasoning 预算吃不下正文，需 effort=low |
 | `liquid/lfm-3-1.7b:free` | 勿用，正文必空（与 apodex-1.1-mini 同类问题） |
 
-> 已知坑（2026-11-13 实测结论，务必读）：**免费推理型模型会把 token 全部花在 reasoning 字段上，`delta.content` 为空**——这是"AI 返回内容为空"的唯一根因。客户端已内置 `max_tokens=2048` + `reasoning: {effort: "low"}` 兜底；若换到新模型仍空正文，优先怀疑这一点，直接换 ernie。
+> 已知坑（2026-11-13 实测结论，务必读）：**免费推理型模型会把 token 全部花在 reasoning 字段上，`delta.content` 为空**——这是"AI 返回内容为空"的唯一根因。客户端已内置 `max_tokens=4096` + `reasoning: {effort: "low"}` 兜底；若换到新模型仍空正文，优先怀疑这一点，直接换 ernie。
 
 > 免费型号随时可能下线。查看最新清单：
 > `curl -s https://openrouter.ai/api/v1/models | jq '.data[].id | select(endswith(":free"))'`

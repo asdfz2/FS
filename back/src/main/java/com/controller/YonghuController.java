@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.annotation.IgnoreAuth;
+import com.annotation.RequireAdmin;
 
 import com.entity.YonghuEntity;
 import com.entity.view.YonghuView;
@@ -31,7 +32,7 @@ import com.service.YonghuService;
 import com.service.TokenService;
 import com.utils.PageUtils;
 import com.utils.R;
-import com.utils.MD5Util;
+import com.utils.SqlIdentifierGuard;
 import com.utils.MPUtil;
 import com.utils.CommonUtil;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -59,15 +60,19 @@ public class YonghuController {
 	 * 登录
 	 */
 	@IgnoreAuth
-	@RequestMapping(value = "/login")
-	public R login(String username, String password, String captcha, HttpServletRequest request) {
-		YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", username));
-		if(user==null || !ENCODER.matches(password, user.getMima())) {
+	@RequestMapping(value = "/login", method = org.springframework.web.bind.annotation.RequestMethod.POST)
+	public R login(@RequestBody java.util.Map<String, Object> body, HttpServletRequest request) {
+		// 凭据只走请求体，禁止再走 URL query（会进浏览器历史与服务端日志）
+		String username = body == null ? null : (body.get("username") == null ? null : body.get("username").toString());
+		String password = body == null ? null : (body.get("password") == null ? null : body.get("password").toString());
+		YonghuEntity user = username == null ? null
+				: yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", username));
+		if(user==null || password==null || !ENCODER.matches(password, user.getMima())) {
 			return R.error("账号或密码不正确");
 		}
 		
 		String token = tokenService.generateToken(user.getId(), username,"yonghu",  "用户" );
-		return R.ok().put("token", token);
+		return R.ok().put("token", token).put("role", "用户");
 	}
 	
 	/**
@@ -76,7 +81,7 @@ public class YonghuController {
 	@IgnoreAuth
     @RequestMapping("/register")
     public R register(@RequestBody YonghuEntity yonghu){
-    	//ValidatorUtils.validateEntity(yonghu);
+    	ValidatorUtils.validateEntity(yonghu);
     	YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", yonghu.getYonghuming()));
 		if(user!=null) {
 			return R.error("注册用户已存在");
@@ -93,6 +98,7 @@ public class YonghuController {
 	 */
 	@RequestMapping("/logout")
 	public R logout(HttpServletRequest request) {
+		tokenService.invalidateToken(request.getHeader("Token"));
 		request.getSession().invalidate();
 		return R.ok("退出成功");
 	}
@@ -104,6 +110,11 @@ public class YonghuController {
     public R getCurrUser(HttpServletRequest request){
     	Long id = (Long)request.getSession().getAttribute("userId");
         YonghuEntity user = yonghuService.selectById(id);
+        if (user != null) {
+            // session 接口只回展示所需字段，密码哈希与身份证号不外发
+            user.setMima(null);
+            user.setShenfenzheng(null);
+        }
         return R.ok().put("data", user);
     }
     
@@ -111,6 +122,7 @@ public class YonghuController {
      * 密码重置
      */
 	@RequestMapping(value = "/resetPass")
+    @RequireAdmin
     public R resetPass(String username, HttpServletRequest request){
     	YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", username));
     	if(user==null) {
@@ -126,6 +138,7 @@ public class YonghuController {
      * 后端列表
      */
     @RequestMapping("/page")
+    @RequireAdmin
     public R page(@RequestParam Map<String, Object> params,YonghuEntity yonghu,
 		HttpServletRequest request){
         EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
@@ -138,6 +151,7 @@ public class YonghuController {
      * 前端列表
      */
     @RequestMapping("/list")
+    @RequireAdmin
     public R list(@RequestParam Map<String, Object> params,YonghuEntity yonghu, HttpServletRequest request){
         EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
 		PageUtils page = yonghuService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, yonghu), params), params));
@@ -148,6 +162,7 @@ public class YonghuController {
      * 列表
      */
     @RequestMapping("/lists")
+    @RequireAdmin
     public R list( YonghuEntity yonghu){
        	EntityWrapper<YonghuEntity> ew = new EntityWrapper<YonghuEntity>();
       	ew.allEq(MPUtil.allEQMapPre( yonghu, "yonghu")); 
@@ -158,6 +173,7 @@ public class YonghuController {
      * 查询
      */
     @RequestMapping("/query")
+    @RequireAdmin
     public R query(YonghuEntity yonghu){
         EntityWrapper< YonghuEntity> ew = new EntityWrapper< YonghuEntity>();
  		ew.allEq(MPUtil.allEQMapPre( yonghu, "yonghu")); 
@@ -169,6 +185,7 @@ public class YonghuController {
      * 后端详情
      */
     @RequestMapping("/info/{id}")
+    @RequireAdmin
     public R info(@PathVariable("id") Long id){
         YonghuEntity yonghu = yonghuService.selectById(id);
         return R.ok().put("data", yonghu);
@@ -178,6 +195,7 @@ public class YonghuController {
      * 前端详情
      */
     @RequestMapping("/detail/{id}")
+    @RequireAdmin
     public R detail(@PathVariable("id") Long id){
         YonghuEntity yonghu = yonghuService.selectById(id);
         return R.ok().put("data", yonghu);
@@ -190,9 +208,10 @@ public class YonghuController {
 	     * 后端保存
 	     */
 	    @RequestMapping("/save")
+	    @RequireAdmin
 	    public R save(@RequestBody YonghuEntity yonghu, HttpServletRequest request){
+	    	ValidatorUtils.validateEntity(yonghu);
 	    	yonghu.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-	    	//ValidatorUtils.validateEntity(yonghu);
 	    	YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", yonghu.getYonghuming()));
 			if(user!=null) {
 				return R.error("用户已存在");
@@ -209,9 +228,10 @@ public class YonghuController {
 	     * 前端保存
 	     */
 	    @RequestMapping("/add")
+	    @RequireAdmin
 	    public R add(@RequestBody YonghuEntity yonghu, HttpServletRequest request){
+	    	ValidatorUtils.validateEntity(yonghu);
 	    	yonghu.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-	    	//ValidatorUtils.validateEntity(yonghu);
 	    	YonghuEntity user = yonghuService.selectOne(new EntityWrapper<YonghuEntity>().eq("yonghuming", yonghu.getYonghuming()));
 			if(user!=null) {
 				return R.error("用户已存在");
@@ -253,6 +273,7 @@ public class YonghuController {
      * 删除
      */
     @RequestMapping("/delete")
+    @RequireAdmin
     public R delete(@RequestBody Long[] ids){
         yonghuService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
@@ -262,8 +283,10 @@ public class YonghuController {
      * 提醒接口
      */
 	@RequestMapping("/remind/{columnName}/{type}")
+	@RequireAdmin
 	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "提醒列名");
 		map.put("column", columnName);
 		map.put("type", type);
 		

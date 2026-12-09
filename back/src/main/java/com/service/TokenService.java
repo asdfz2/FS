@@ -23,4 +23,7 @@ public interface TokenService extends IService<TokenEntity> {
    	String generateToken(Long userid,String username,String tableName, String role);
    	
    	TokenEntity getTokenEntity(String token);
+
+    	/** 退出登录时注销 token，杜绝有效期内重放 */
+    	void invalidateToken(String token);
 }

@@ -18,6 +18,7 @@
       <pre v-if="status === 'streaming'" class="ai-stream">{{ streamedText }}<span class="caret">▊</span></pre>
 
       <!-- 生成完成：marked → DOMPurify 后一次性渲染 -->
+      <!-- eslint-disable-next-line vue/no-v-html -- marked → DOMPurify 顺序固定，流式阶段只渲染纯文本 -->
       <div v-else-if="hasCache" class="ai-summary-body" v-html="renderedHtml" />
       <p v-else class="ai-note">
         还没有共识摘要。

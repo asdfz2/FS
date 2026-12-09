@@ -51,8 +51,9 @@ describe('login flow', () => {
 
     expect(http).toHaveBeenCalledWith(
       expect.objectContaining({
-        url: 'users/login?username=admin&password=***REDACTED***',
+        url: 'users/login',
         method: 'post',
+        data: { username: 'admin', password: '***REDACTED***' },
       }),
     )
     expect(storage.get('Token')).toBe('admin-token')

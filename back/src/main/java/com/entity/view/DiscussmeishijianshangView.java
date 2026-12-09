@@ -19,6 +19,7 @@ import java.io.Serializable;
  */
 @TableName("discussmeishijianshang")
 public class DiscussmeishijianshangView  extends DiscussmeishijianshangEntity implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DiscussmeishijianshangView.class);
 	private static final long serialVersionUID = 1L;
 
 	public DiscussmeishijianshangView(){
@@ -29,7 +30,7 @@ public class DiscussmeishijianshangView  extends DiscussmeishijianshangEntity im
 			BeanUtils.copyProperties(this, discussmeishijianshangEntity);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
  		
 	}

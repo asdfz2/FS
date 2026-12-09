@@ -59,4 +59,9 @@ public class MeishijianshangServiceImpl extends ServiceImpl<MeishijianshangDao, 
 		return baseMapper.selectView(wrapper);
 	}
 
+	@Override
+	public int incrementVote(Long id, String column) {
+		return baseMapper.incrementVote(id, column);
+	}
+
 }

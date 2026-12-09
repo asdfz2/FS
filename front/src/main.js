@@ -35,23 +35,15 @@ import { isAuth } from '@/utils/utils'
 import storage from "@/utils/storage"
 // 上传组件
 import FileUpload from "@/components/common/FileUpload"
-// api 接口
-import api from '@/utils/api'
 // 数据校验工具类
 import * as validate from '@/utils/validate.js'
-// SVG 图标
-import { registerSvgIcon } from '@/icons'
-
 const app = createApp(App)
-
-registerSvgIcon(app)
 
 app.config.globalProperties.$validate = validate
 app.config.globalProperties.$http = http
 app.config.globalProperties.$base = base.get()
 app.config.globalProperties.$project = base.getProjectName()
 app.config.globalProperties.$storage = storage
-app.config.globalProperties.$api = api
 app.config.globalProperties.isAuth = isAuth
 
 app.use(router)

@@ -38,6 +38,8 @@ export function useAiSummary(contentId) {
   const contentIdValue = () => unref(contentId)
 
   let abortController = null
+  // 递增序号：切换内容 id 或在途 load 未返回时，旧响应不得覆盖新内容的状态
+  let loadVersion = 0
 
   function applyLoaded(body) {
     const data = body && body.data
@@ -78,10 +80,13 @@ export function useAiSummary(contentId) {
   async function load({ silent = false } = {}) {
     const id = contentIdValue()
     if (id == null) return
+    const version = ++loadVersion
+    const isCurrent = () => version === loadVersion && id === contentIdValue()
     if (!silent) status.value = 'loading'
     errorMsg.value = ''
     try {
       const { data } = await http.get(`/ai/summary/${id}`)
+      if (!isCurrent()) return
       if (data && data.code === 0) {
         applyLoaded(data)
       } else {
@@ -89,6 +94,7 @@ export function useAiSummary(contentId) {
         errorMsg.value = (data && data.msg) || '加载失败'
       }
     } catch {
+      if (!isCurrent()) return
       status.value = 'error'
       errorMsg.value = '网络错误，请稍后再试'
     }
@@ -117,6 +123,7 @@ export function useAiSummary(contentId) {
       },
       onDone() {
         abortController = null
+        if (id !== contentIdValue()) return
         if (!accumulated.trim()) {
           status.value = 'error'
           errorMsg.value = 'AI 返回为空，请稍后再试'
@@ -130,6 +137,7 @@ export function useAiSummary(contentId) {
       },
       onError(msg, code) {
         abortController = null
+        if (id !== contentIdValue()) return
         errorMsg.value = msg || 'AI 共识暂时不可用'
         status.value = code === 429 || /429|额度|频繁/.test(String(msg || '')) ? 'limited' : 'error'
         // 生成失败时保留旧缓存展示（不清空 summaryMd）
@@ -138,6 +146,8 @@ export function useAiSummary(contentId) {
   }
 
   function cancel() {
+    // 让所有在途 load 的响应失效
+    loadVersion += 1
     if (abortController) {
       abortController.abort()
       abortController = null

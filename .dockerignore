@@ -1,0 +1,15 @@
+.git
+**/node_modules
+front/dist
+back/target
+output
+中间产物
+.tmp_docx_duhe_20261102
+.playwright-local
+.playwright-mcp
+.playwright-cli
+.openchamber
+LocalLow
+*.mp4
+poster_*.png
+AI*.png

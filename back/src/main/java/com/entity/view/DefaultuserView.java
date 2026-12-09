@@ -19,6 +19,7 @@ import java.io.Serializable;
  */
 @TableName("defaultuser")
 public class DefaultuserView  extends DefaultuserEntity implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DefaultuserView.class);
 	private static final long serialVersionUID = 1L;
 
 	public DefaultuserView(){
@@ -29,7 +30,7 @@ public class DefaultuserView  extends DefaultuserEntity implements Serializable 
 			BeanUtils.copyProperties(this, defaultuserEntity);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
  		
 	}

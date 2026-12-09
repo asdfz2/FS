@@ -17,6 +17,8 @@ public class AiUsageEntity implements Serializable {
     private Long id;
     private Long userId;
     private Long contentId;
+    /** 10 分钟时间桶，配合唯一键原子保证同一用户同一内容每 10 分钟只能生成一次 */
+    private Long windowBucket;
 
     @JsonFormat(locale = "zh", timezone = "GMT+8", pattern = "yyyy-MM-dd HH:mm:ss")
     @DateTimeFormat
@@ -44,6 +46,14 @@ public class AiUsageEntity implements Serializable {
 
     public void setContentId(Long contentId) {
         this.contentId = contentId;
+    }
+
+    public Long getWindowBucket() {
+        return windowBucket;
+    }
+
+    public void setWindowBucket(Long windowBucket) {
+        this.windowBucket = windowBucket;
     }
 
     public Date getCreatedAt() {

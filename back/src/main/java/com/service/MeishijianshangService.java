@@ -31,6 +31,9 @@ public interface MeishijianshangService extends IService<MeishijianshangEntity> 
    	MeishijianshangView selectView(@Param("ew") Wrapper<MeishijianshangEntity> wrapper);
    	
    	PageUtils queryPage(Map<String, Object> params,Wrapper<MeishijianshangEntity> wrapper);
-   	
+
+   	/** 原子自增赞/踩计数，column 仅限 thumbsupnum/crazilynum */
+   	int incrementVote(Long id, String column);
+
 }
 

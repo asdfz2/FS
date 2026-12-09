@@ -9,6 +9,7 @@
       stroke-linecap="round"
       stroke-linejoin="round"
     >
+      <!-- eslint-disable-next-line vue/no-v-html -- 来源是本地静态 PATHS 常量，非用户输入 -->
       <g v-html="iconBody" />
     </svg>
   </span>

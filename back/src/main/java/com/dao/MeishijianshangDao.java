@@ -29,5 +29,8 @@ public interface MeishijianshangDao extends BaseMapper<MeishijianshangEntity> {
 	List<MeishijianshangView> selectListView(Pagination page,@Param("ew") Wrapper<MeishijianshangEntity> wrapper);
 	
 	MeishijianshangView selectView(@Param("ew") Wrapper<MeishijianshangEntity> wrapper);
-	
+
+	/** 原子自增计数：column 仅允许调用方传入的白名单列名（thumbsupnum/crazilynum） */
+	int incrementVote(@Param("id") Long id, @Param("column") String column);
+
 }

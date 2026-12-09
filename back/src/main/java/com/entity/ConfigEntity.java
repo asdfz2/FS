@@ -2,6 +2,8 @@ package com.entity;
 
 import java.io.Serializable;
 
+import javax.validation.constraints.NotBlank;
+
 import com.baomidou.mybatisplus.annotations.TableId;
 import com.baomidou.mybatisplus.annotations.TableName;
 import com.baomidou.mybatisplus.enums.IdType;
@@ -19,6 +21,7 @@ private static final long serialVersionUID = 1L;
 	/**
 	 * key
 	 */
+	@NotBlank(message = "配置名不能为空")
 	private String name;
 	
 	/**

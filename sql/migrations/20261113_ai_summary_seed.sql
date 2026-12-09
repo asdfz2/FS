@@ -2,8 +2,8 @@
 -- 口吻与现有演示库一致；只增不删；按 refid+userid+content 判重，可重复执行（幂等）
 -- 用法：mysql -u <user> -p fs < sql/migrations/20261113_ai_summary_seed.sql
 -- 注意：不修改 FS.sql 主数据；执行前请先跑 20261105 / 20261109 等已有迁移
--- 指定 utf8mb3 客户端字符集：目标表是 utf8mb3，避免与客户端默认字符集（如 gbk）混用 collation 报 1267
-SET NAMES utf8mb3;
+-- 客户端与所有表统一 utf8mb4，避免混用 collation 报 1267
+SET NAMES utf8mb4;
 
 -- 22 刺身：现有 2 条（id=61 林晚秋、id=1380000000196 周砚礼），补 2 条
 INSERT INTO `discussmeishijianshang` (`addtime`, `refid`, `userid`, `nickname`, `content`, `reply`)

@@ -41,14 +41,9 @@
 		<dependency>
 		    <groupId>mysql</groupId>
 		    <artifactId>mysql-connector-java</artifactId>
-			<version>8.0.32</version>
+			<version>8.0.33</version>
 		</dependency>
-		<dependency>
-			<groupId>org.apache.shiro</groupId>
-			<artifactId>shiro-spring</artifactId>
-			<version>1.13.0</version>
-		</dependency>
-		
+		<!-- shiro-spring 原为脚手架遗留依赖，全项目未使用，移除以减少攻击面 -->
 		<dependency>
 			<groupId>com.baomidou</groupId>
 			<artifactId>mybatis-plus</artifactId>
@@ -62,13 +57,13 @@
 		<dependency>
 		    <groupId>com.google.protobuf</groupId>
 		    <artifactId>protobuf-java</artifactId>
-		    <version>3.10.0</version>
+		    <version>3.25.5</version>
 		</dependency>
 		
 		<dependency>
 			    <groupId>org.apache.commons</groupId>
 			    <artifactId>commons-lang3</artifactId>
-			    <version>3.0</version>
+			    <version>3.14.0</version>
 			</dependency>
 			
 			<dependency>
@@ -76,23 +71,30 @@
 			    <artifactId>spring-security-crypto</artifactId>
 			</dependency>
 		
+		<!-- 加 validation provider：原来只有 API 没有实现，@Valid 一调用就抛异常 -->
 		<dependency>
-		    <groupId>javax.validation</groupId>
-		    <artifactId>validation-api</artifactId>
-		    <version>2.0.1.Final</version>
+		    <groupId>org.springframework.boot</groupId>
+		    <artifactId>spring-boot-starter-validation</artifactId>
 		</dependency>
 		
 		<dependency>
 		    <groupId>commons-io</groupId>
 		    <artifactId>commons-io</artifactId>
-		    <version>2.5</version>
+		    <version>2.16.1</version>
+		</dependency>
+
+		<!-- Entity/View 的 BeanUtils 原由 shiro-spring 传递引入，移除 Shiro 后必须显式声明 -->
+		<dependency>
+		    <groupId>commons-beanutils</groupId>
+		    <artifactId>commons-beanutils</artifactId>
+		    <version>1.9.4</version>
 		</dependency>
 		
 		
 		<dependency>
 		    <groupId>cn.hutool</groupId>
 		    <artifactId>hutool-all</artifactId>
-		    <version>4.0.12</version>
+		    <version>5.8.32</version>
 		</dependency>
 		
 		<!-- FastJson -->
@@ -101,13 +103,7 @@
 			<artifactId>fastjson</artifactId>
 			<version>${fastjson.version}</version>
 		</dependency>
-		<!-- 百度人工智能 -->
-		<dependency>
-    		<groupId>com.baidu.aip</groupId>
-    		<artifactId>java-sdk</artifactId>
-    		<version>4.4.1</version>
-		</dependency>
-		
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>

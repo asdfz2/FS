@@ -73,15 +73,28 @@ public class AiSummaryServiceImpl extends ServiceImpl<AiSummaryDao, AiSummaryEnt
             vo.setStale(false);
             return vo;
         }
-        vo.setSummaryText(cached.getSummaryText());
+        // 过期判定不能只数评论：内容重新提交（版本变化）或被打回（非 APPROVED）都要判旧
+        boolean versionChanged = cached.getContentVersion() != null
+                && food.getContentVersion() != null
+                && !cached.getContentVersion().equals(food.getContentVersion());
+        boolean notApproved = food.getAuditStatus() != null
+                && !"APPROVED".equals(food.getAuditStatus());
         vo.setCommentCount(cached.getCommentCount());
         vo.setGeneratedAt(formatDate(cached.getUpdatedAt() != null ? cached.getUpdatedAt() : cached.getCreatedAt()));
-        vo.setStale(cached.getCommentCount() == null || cached.getCommentCount().intValue() != current);
+        vo.setStale(cached.getCommentCount() == null
+                || cached.getCommentCount().intValue() != current
+                || versionChanged || notApproved);
+        // 内容未通过审核时不向匿名访客展示基于旧版本生成的摘要
+        if (!notApproved) {
+            vo.setSummaryText(cached.getSummaryText());
+        }
         return vo;
     }
 
     @Override
-    public AiPrecheckResult precheckGenerate(Long contentId, Long userId) {
+    // synchronized：单机部署下把「检查配额 → 扣配额」变成原子操作，
+    // 避免并发请求全部通过 COUNT 检查后超发；DB 唯一键再做一层兜底。
+    public synchronized AiPrecheckResult precheckGenerate(Long contentId, Long userId) {
         MeishijianshangEntity food = meishijianshangService.selectById(contentId);
         if (food == null) {
             return AiPrecheckResult.failure(404, "内容不存在");
@@ -117,6 +130,8 @@ public class AiSummaryServiceImpl extends ServiceImpl<AiSummaryDao, AiSummaryEnt
         AiUsageEntity usage = new AiUsageEntity();
         usage.setUserId(userId);
         usage.setContentId(contentId);
+        // 10 分钟桶：唯一键 (user_id, content_id, window_bucket) 保证并发下也不会重复扣额
+        usage.setWindowBucket(System.currentTimeMillis() / TimeUnit.MINUTES.toMillis(minIntervalMinutes));
         aiUsageService.insert(usage);
         return AiPrecheckResult.ok();
     }
@@ -162,10 +177,13 @@ public class AiSummaryServiceImpl extends ServiceImpl<AiSummaryDao, AiSummaryEnt
     // 不加 @Transactional：流式期间不占连接；落库就是一条 select + 一条 upsert，
     // 且 ai_summary 有 content_id 唯一键兜底，无需额外事务语义
     protected void saveGenerated(Long contentId, Long userId, String text, int commentCount, String model) {
+        MeishijianshangEntity food = meishijianshangService.selectById(contentId);
+        Integer contentVersion = food == null ? null : food.getContentVersion();
         AiSummaryEntity existing = selectByContentId(contentId);
         if (existing == null) {
             AiSummaryEntity created = new AiSummaryEntity();
             created.setContentId(contentId);
+            created.setContentVersion(contentVersion);
             created.setSummaryText(text);
             created.setCommentCount(commentCount);
             created.setModel(model);
@@ -182,6 +200,7 @@ public class AiSummaryServiceImpl extends ServiceImpl<AiSummaryDao, AiSummaryEnt
                 }
             }
         }
+        existing.setContentVersion(contentVersion);
         existing.setSummaryText(text);
         existing.setCommentCount(commentCount);
         existing.setModel(model);

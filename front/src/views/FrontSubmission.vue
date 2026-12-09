@@ -42,7 +42,7 @@
             </el-form-item>
             <el-form-item label="推荐指数" prop="tuijianzhishu">
               <el-select v-model="form.tuijianzhishu" class="full-width">
-                <el-option v-for="item in recommendations" :key="item" :label="item" :value="item" />
+                <el-option v-for="item in recommendations" :key="item" :label="item + '星'" :value="item" />
               </el-select>
             </el-form-item>
             <el-form-item label="参考价格" prop="shangpinjiage">
@@ -141,7 +141,7 @@ const emptyForm = () => ({
   meishileibie: '',
   meishijieshao: '',
   shangpusuozaidi: '',
-  tuijianzhishu: '4星',
+  tuijianzhishu: 4,
   meishizhaopian: '',
   shangpinjiage: '',
 })
@@ -150,7 +150,7 @@ export default {
   components: { PageHead, PageShell },
   data() {
     return {
-      recommendations: ['1星', '2星', '3星', '4星', '5星'],
+      recommendations: [1, 2, 3, 4, 5],
       form: emptyForm(),
       mine: [],
       listLoading: true,

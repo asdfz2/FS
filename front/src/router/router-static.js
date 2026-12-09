@@ -14,7 +14,6 @@ const Home = () => import('@/views/home')
 const Login = () => import('@/views/login')
 const NotFound = () => import('@/views/404')
 const UpdatePassword = () => import('@/views/update-password')
-const pay = () => import('@/views/pay')
 const register = () => import('@/views/register')
 const center = () => import('@/views/center')
 const meishijianshang = () => import('@/views/modules/meishijianshang/list')
@@ -41,11 +40,6 @@ const routes = [{
       name: '修改密码',
       component: UpdatePassword,
       meta: {icon:'', title:'updatePassword'}
-    }, {
-      path: '/pay',
-      name: '支付',
-      component: pay,
-      meta: {icon:'', title:'pay'}
     }, {
       path: '/center',
       name: '个人信息',

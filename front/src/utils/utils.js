@@ -46,8 +46,9 @@ export function isAuth(tableName,key) {
             for(let j=0;j<menus[i].backMenu.length;j++){
                 for(let k=0;k<menus[i].backMenu[j].child.length;k++){
                     if(tableName==menus[i].backMenu[j].child[k].tableName){
-                        let buttons = menus[i].backMenu[j].child[k].buttons.join(',');
-                        return buttons.indexOf(key) !== -1 || false
+                        // 原来是 join(',').indexOf(key) 子串匹配：查「增」会命中「新增」
+                        let buttons = menus[i].backMenu[j].child[k].buttons || [];
+                        return buttons.includes(key)
                     }
                 }
             }

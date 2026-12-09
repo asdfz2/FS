@@ -255,6 +255,59 @@ test('restores the list scroll position after returning from detail', async ({ p
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600)
 })
 
+test('returns via the in-page back link keeping filter, view and scroll', async ({ page }) => {
+  const longList = Array.from({ length: 12 }, (_, index) => ({
+    ...foods[index % foods.length],
+    id: 100 + index,
+    meishimingcheng: `校园美食 ${index + 1}`
+  }))
+
+  await page.route('**/api/meishijianshang/list**', async (route) => {
+    const url = new URL(route.request().url())
+    if (url.searchParams.get('limit') === '1000') return route.fallback()
+    await fulfillJson(route, {
+      code: 0,
+      data: { list: longList, total: longList.length }
+    })
+  })
+  await page.route('**/api/meishijianshang/info/**', async (route) => {
+    const id = Number(new URL(route.request().url()).pathname.split('/').pop())
+    const item = longList.find((food) => food.id === id) || longList[0]
+    await fulfillJson(route, {
+      code: 0,
+      data: { ...item, fabushijian: '2026-11-09 10:00:00', shangpusuozaidi: '宿舍楼下' }
+    })
+  })
+
+  await page.goto('/#/front/meishijianshang?view=list')
+  await expect(page.locator('.food-card')).toHaveCount(12)
+  await page.evaluate(() => window.scrollTo(0, 900))
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600)
+
+  await page.locator('.image-button').nth(8).click()
+  const backLink = page.locator('.back-link')
+  await expect(backLink).toBeVisible()
+  await expect(backLink).toHaveText('返回列表')
+
+  await backLink.click()
+  await expect.poll(() => hashQuery(page.url()).get('view')).toBe('list')
+  await expect(page.locator('.food-card')).toHaveCount(12)
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600)
+})
+
+test('falls back to the same-category list when opened directly', async ({ page }) => {
+  await page.goto('/#/front/meishijianshang/detail?id=21')
+
+  const backLink = page.locator('.back-link')
+  await expect(backLink).toBeVisible()
+  await expect(backLink).toHaveText('返回列表')
+
+  await backLink.click()
+  await expect.poll(() => new URL(page.url()).hash).toContain('/front/meishijianshang')
+  await expect.poll(() => hashQuery(page.url()).get('category')).toBe('小吃')
+  await expect(page.locator('.chip.is-active')).toHaveText('小吃')
+})
+
 test('redirects anonymous users away from protected pages', async ({ page }) => {
   await page.goto('/#/front/storeup')
   await expect.poll(() => new URL(page.url()).hash).toContain('/login')

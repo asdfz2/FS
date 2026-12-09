@@ -81,8 +81,17 @@ export default {
         this.setFileList(fileArray);
       }
     },
-    handleBeforeUpload() {
-
+    handleBeforeUpload(file) {
+      const allowed = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']
+      if (file.type && !allowed.includes(file.type)) {
+        this.$message.error('只支持 JPG / PNG / GIF / WebP 图片')
+        return false
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        this.$message.error('图片大小不能超过 5MB')
+        return false
+      }
+      return true
     },
     // 上传文件成功后执行
     handleUploadSuccess(res, ...args) {
@@ -119,14 +128,14 @@ export default {
     setFileList(fileList) {
       var fileArray = [];
       var fileUrlArray = [];
-      // 有些图片不是公开的，所以需要携带token信息做权限校验
-      var token = storage.get("token");
+      // 后端静态资源映射不接受 URL query 里的 token；
+      // 把 token 拼进图片 URL 会泄露到浏览器历史、代理日志和 Referer，直接去掉。
       fileList.forEach(function(item) {
         var url = item.url.split("?")[0];
         var name = item.name;
         var file = {
           name: name,
-          url: url + "?token=" + token
+          url: url
         };
         fileArray.push(file);
         fileUrlArray.push(url);

@@ -119,7 +119,10 @@ export default {
         .finally(() => { this.loading = false })
     },
     goDetail(refid) {
-      this.$router.push({ path: '/front/meishijianshang/detail', query: { id: refid } })
+      this.$router.push({
+        path: '/front/meishijianshang/detail',
+        query: { id: refid, returnTo: this.$route.fullPath }
+      })
     },
     deleteStoreup(id) {
       this.$confirm('确定取消收藏？', '提示', { type: 'warning' }).then(() => {

@@ -2,7 +2,7 @@
   <div class="home-progress">
     <header>
       <p class="eyebrow">PROGRESS</p>
-      <h3>当月指标</h3>
+      <h3>内容覆盖</h3>
     </header>
     <div v-for="item in items" :key="item.label" class="row">
       <div class="row-head">
@@ -21,9 +21,41 @@ export default {
   data() {
     return {
       items: [
-        { label: '月访问量', percent: 62, color: '#d6502c', tip: '同比上月 +18%' },
-        { label: '月用户量', percent: 44, color: '#4a443f', tip: '同比上月 +9%' },
-        { label: '月分享数', percent: 78, color: '#b07a18', tip: '距目标还差 22%' }
+        { label: '已通过审核', percent: 0, color: '#d6502c', tip: '加载中…' },
+        { label: '有照片的内容', percent: 0, color: '#4a443f', tip: '加载中…' },
+        { label: '有评论的内容', percent: 0, color: '#b07a18', tip: '加载中…' }
+      ]
+    }
+  },
+  mounted() {
+    this.loadRealRatios()
+  },
+  methods: {
+    async fetchList(url) {
+      try {
+        const { data } = await this.$http({ url, method: 'get' })
+        return data && data.code === 0 ? (data.data?.list || []) : []
+      } catch {
+        return []
+      }
+    },
+    async loadRealRatios() {
+      // 真实占比：分母为美食总量，分子由同一批列表数据计算，不使用写死百分比
+      const [foods, comments] = await Promise.all([
+        this.fetchList('meishijianshang/list?page=1&limit=1000'),
+        this.fetchList('discussmeishijianshang/list?page=1&limit=1000')
+      ])
+      const total = foods.length
+      if (!total) return
+      const ratio = (n) => Math.round((n / total) * 100)
+      const withPhoto = foods.filter((f) => f.meishizhaopian).length
+      const approved = foods.filter((f) => !f.auditStatus || f.auditStatus === 'APPROVED').length
+      const commentedIds = new Set(comments.map((c) => String(c.refid)))
+      const withComments = foods.filter((f) => commentedIds.has(String(f.id))).length
+      this.items = [
+        { label: '已通过审核', percent: ratio(approved), color: '#d6502c', tip: `${approved} / ${total} 条` },
+        { label: '有照片的内容', percent: ratio(withPhoto), color: '#4a443f', tip: `${withPhoto} / ${total} 条` },
+        { label: '有评论的内容', percent: ratio(withComments), color: '#b07a18', tip: `${withComments} / ${total} 条` }
       ]
     }
   }

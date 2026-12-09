@@ -30,6 +30,7 @@ import com.baomidou.mybatisplus.enums.IdType;
  */
 @TableName("storeup")
 public class StoreupEntity<T> implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StoreupEntity.class);
 	private static final long serialVersionUID = 1L;
 
 
@@ -42,7 +43,7 @@ public class StoreupEntity<T> implements Serializable {
 			BeanUtils.copyProperties(this, t);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
 	}
 	
@@ -61,6 +62,7 @@ public class StoreupEntity<T> implements Serializable {
 	 * 收藏id
 	 */
 					
+	@NotNull(message = "收藏对象不能为空")
 	private Long refid;
 	
 	/**

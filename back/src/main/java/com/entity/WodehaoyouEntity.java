@@ -30,6 +30,7 @@ import com.baomidou.mybatisplus.enums.IdType;
  */
 @TableName("wodehaoyou")
 public class WodehaoyouEntity<T> implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(WodehaoyouEntity.class);
 	private static final long serialVersionUID = 1L;
 
 
@@ -42,7 +43,7 @@ public class WodehaoyouEntity<T> implements Serializable {
 			BeanUtils.copyProperties(this, t);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
 	}
 	
@@ -55,6 +56,7 @@ public class WodehaoyouEntity<T> implements Serializable {
 	 * 用户名
 	 */
 					
+	@NotBlank(message = "好友用户名不能为空")
 	private String yonghuming;
 	
 	/**

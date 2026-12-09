@@ -94,8 +94,8 @@ class ApiContractTests {
         when(tokenService.generateToken(1L, "admin", "users", "管理员")).thenReturn("admin-token");
 
         mockMvc.perform(post("/users/login")
-                        .param("username", "admin")
-                        .param("password", "***REDACTED***"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"admin\",\"password\":\"***REDACTED***\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.token").value("admin-token"));

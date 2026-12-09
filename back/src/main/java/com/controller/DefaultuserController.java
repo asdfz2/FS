@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.annotation.IgnoreAuth;
+import com.annotation.RequireAdmin;
 
 import com.entity.DefaultuserEntity;
 import com.entity.view.DefaultuserView;
@@ -31,7 +32,7 @@ import com.service.DefaultuserService;
 import com.service.TokenService;
 import com.utils.PageUtils;
 import com.utils.R;
-import com.utils.MD5Util;
+import com.utils.SqlIdentifierGuard;
 import com.utils.MPUtil;
 import com.utils.CommonUtil;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -54,20 +55,37 @@ public class DefaultuserController {
 	private TokenService tokenService;
 	
 	private static final BCryptPasswordEncoder ENCODER = new BCryptPasswordEncoder();
-	
+
+	// 读接口一律不回密码哈希（实体 getter 仍可供登录/更新逻辑使用）
+	private static void stripMima(Object item) {
+		if (item instanceof DefaultuserEntity) {
+			((DefaultuserEntity) item).setMima(null);
+		}
+	}
+
+	private static void stripMimaFromPage(PageUtils page) {
+		if (page != null && page.getList() != null) {
+			page.getList().forEach(DefaultuserController::stripMima);
+		}
+	}
+
 	/**
 	 * 登录
 	 */
 	@IgnoreAuth
-	@RequestMapping(value = "/login")
-	public R login(String username, String password, String captcha, HttpServletRequest request) {
-		DefaultuserEntity user = defaultuserService.selectOne(new EntityWrapper<DefaultuserEntity>().eq("username", username));
-		if(user==null || !ENCODER.matches(password, user.getMima())) {
+	@RequestMapping(value = "/login", method = org.springframework.web.bind.annotation.RequestMethod.POST)
+	public R login(@RequestBody Map<String, Object> body, HttpServletRequest request) {
+		// 凭据只走请求体，禁止再走 URL query（会进浏览器历史与服务端日志）
+		String username = body == null ? null : (body.get("username") == null ? null : body.get("username").toString());
+		String password = body == null ? null : (body.get("password") == null ? null : body.get("password").toString());
+		DefaultuserEntity user = username == null ? null
+				: defaultuserService.selectOne(new EntityWrapper<DefaultuserEntity>().eq("username", username));
+		if(user==null || password==null || !ENCODER.matches(password, user.getMima())) {
 			return R.error("账号或密码不正确");
 		}
 		
 		String token = tokenService.generateToken(user.getId(), username,"defaultuser",  "注册用户" );
-		return R.ok().put("token", token);
+		return R.ok().put("token", token).put("role", "注册用户");
 	}
 	
 	/**
@@ -76,7 +94,7 @@ public class DefaultuserController {
 	@IgnoreAuth
     @RequestMapping("/register")
     public R register(@RequestBody DefaultuserEntity defaultuser){
-    	//ValidatorUtils.validateEntity(defaultuser);
+    	ValidatorUtils.validateEntity(defaultuser);
     	DefaultuserEntity user = defaultuserService.selectOne(new EntityWrapper<DefaultuserEntity>().eq("username", defaultuser.getUsername()));
 		if(user!=null) {
 			return R.error("注册用户已存在");
@@ -93,6 +111,7 @@ public class DefaultuserController {
 	 */
 	@RequestMapping("/logout")
 	public R logout(HttpServletRequest request) {
+		tokenService.invalidateToken(request.getHeader("Token"));
 		request.getSession().invalidate();
 		return R.ok("退出成功");
 	}
@@ -104,12 +123,16 @@ public class DefaultuserController {
     public R getCurrUser(HttpServletRequest request){
     	Long id = (Long)request.getSession().getAttribute("userId");
         DefaultuserEntity user = defaultuserService.selectById(id);
+        if (user != null) {
+            user.setMima(null);
+        }
         return R.ok().put("data", user);
     }
     
     /**
      * 密码重置
      */
+	@RequireAdmin
 	@RequestMapping(value = "/resetPass")
     public R resetPass(String username, HttpServletRequest request){
     	DefaultuserEntity user = defaultuserService.selectOne(new EntityWrapper<DefaultuserEntity>().eq("username", username));
@@ -125,11 +148,13 @@ public class DefaultuserController {
     /**
      * 后端列表
      */
+    @RequireAdmin
     @RequestMapping("/page")
     public R page(@RequestParam Map<String, Object> params,DefaultuserEntity defaultuser,
 		HttpServletRequest request){
         EntityWrapper<DefaultuserEntity> ew = new EntityWrapper<DefaultuserEntity>();
 		PageUtils page = defaultuserService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, defaultuser), params), params));
+		stripMimaFromPage(page);
 
         return R.ok().put("data", page);
     }
@@ -137,49 +162,64 @@ public class DefaultuserController {
     /**
      * 前端列表
      */
+    @RequireAdmin
     @RequestMapping("/list")
     public R list(@RequestParam Map<String, Object> params,DefaultuserEntity defaultuser, HttpServletRequest request){
         EntityWrapper<DefaultuserEntity> ew = new EntityWrapper<DefaultuserEntity>();
 		PageUtils page = defaultuserService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, defaultuser), params), params));
+		stripMimaFromPage(page);
         return R.ok().put("data", page);
     }
 
 	/**
      * 列表
      */
+    @RequireAdmin
     @RequestMapping("/lists")
     public R list( DefaultuserEntity defaultuser){
        	EntityWrapper<DefaultuserEntity> ew = new EntityWrapper<DefaultuserEntity>();
-      	ew.allEq(MPUtil.allEQMapPre( defaultuser, "defaultuser")); 
-        return R.ok().put("data", defaultuserService.selectListView(ew));
+      	ew.allEq(MPUtil.allEQMapPre( defaultuser, "defaultuser"));
+        java.util.List<DefaultuserView> views = defaultuserService.selectListView(ew);
+        views.forEach(DefaultuserController::stripMima);
+        return R.ok().put("data", views);
     }
 
 	 /**
      * 查询
      */
+    @RequireAdmin
     @RequestMapping("/query")
     public R query(DefaultuserEntity defaultuser){
         EntityWrapper< DefaultuserEntity> ew = new EntityWrapper< DefaultuserEntity>();
  		ew.allEq(MPUtil.allEQMapPre( defaultuser, "defaultuser")); 
 		DefaultuserView defaultuserView =  defaultuserService.selectView(ew);
+		stripMima(defaultuserView);
 		return R.ok("查询注册用户成功").put("data", defaultuserView);
     }
 	
     /**
      * 后端详情
      */
+    @RequireAdmin
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id){
         DefaultuserEntity defaultuser = defaultuserService.selectById(id);
+        if (defaultuser != null) {
+            defaultuser.setMima(null);
+        }
         return R.ok().put("data", defaultuser);
     }
 
     /**
      * 前端详情
      */
+    @RequireAdmin
     @RequestMapping("/detail/{id}")
     public R detail(@PathVariable("id") Long id){
         DefaultuserEntity defaultuser = defaultuserService.selectById(id);
+        if (defaultuser != null) {
+            defaultuser.setMima(null);
+        }
         return R.ok().put("data", defaultuser);
     }
     
@@ -189,10 +229,11 @@ public class DefaultuserController {
     /**
 	     * 后端保存
 	     */
+	    @RequireAdmin
 	    @RequestMapping("/save")
 	    public R save(@RequestBody DefaultuserEntity defaultuser, HttpServletRequest request){
+	    	ValidatorUtils.validateEntity(defaultuser);
 	    	defaultuser.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-	    	//ValidatorUtils.validateEntity(defaultuser);
 	    	DefaultuserEntity user = defaultuserService.selectOne(new EntityWrapper<DefaultuserEntity>().eq("username", defaultuser.getUsername()));
 			if(user!=null) {
 				return R.error("用户已存在");
@@ -208,10 +249,11 @@ public class DefaultuserController {
 	    /**
 	     * 前端保存
 	     */
+	    @RequireAdmin
 	    @RequestMapping("/add")
 	    public R add(@RequestBody DefaultuserEntity defaultuser, HttpServletRequest request){
+	    	ValidatorUtils.validateEntity(defaultuser);
 	    	defaultuser.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
-	    	//ValidatorUtils.validateEntity(defaultuser);
 	    	DefaultuserEntity user = defaultuserService.selectOne(new EntityWrapper<DefaultuserEntity>().eq("username", defaultuser.getUsername()));
 			if(user!=null) {
 				return R.error("用户已存在");
@@ -229,6 +271,17 @@ public class DefaultuserController {
 	     */
 	    @RequestMapping("/update")
 	    public R update(@RequestBody DefaultuserEntity defaultuser, HttpServletRequest request){
+        String role = (String)request.getSession().getAttribute("role");
+        if(!"管理员".equals(role)) {
+            Object sessionTable = request.getSession().getAttribute("tableName");
+            Object sessionUserId = request.getSession().getAttribute("userId");
+            if(!"defaultuser".equals(sessionTable)
+                    || sessionUserId == null
+                    || defaultuser.getId() == null
+                    || ((Long)sessionUserId).longValue() != defaultuser.getId().longValue()) {
+                return R.error(403, "只能修改自己的资料");
+            }
+        }
 	        //ValidatorUtils.validateEntity(defaultuser);
 	        if(defaultuser.getMima() != null && !defaultuser.getMima().isEmpty()) {
 	        	defaultuser.setMima(ENCODER.encode(defaultuser.getMima()));
@@ -241,6 +294,7 @@ public class DefaultuserController {
     /**
      * 删除
      */
+    @RequireAdmin
     @RequestMapping("/delete")
     public R delete(@RequestBody Long[] ids){
         defaultuserService.deleteBatchIds(Arrays.asList(ids));
@@ -250,9 +304,11 @@ public class DefaultuserController {
     /**
      * 提醒接口
      */
+	@RequireAdmin
 	@RequestMapping("/remind/{columnName}/{type}")
 	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "提醒列名");
 		map.put("column", columnName);
 		map.put("type", type);
 		

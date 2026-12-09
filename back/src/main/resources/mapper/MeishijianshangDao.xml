@@ -44,5 +44,10 @@
 		resultType="com.entity.view.MeishijianshangView" >
 		SELECT * FROM meishijianshang  meishijianshang <where> 1=1 ${ew.sqlSegment}</where>
 	</select>
-	
+
+	<!-- column 只能是控制器白名单常量 thumbsupnum/crazilynum，禁止透传用户输入 -->
+	<update id="incrementVote">
+		UPDATE meishijianshang SET ${column} = ${column} + 1 WHERE id = #{id}
+	</update>
+
 </mapper>

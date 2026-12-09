@@ -118,25 +118,26 @@ export default {
 
       this.submitting = true
       try {
-        const username = encodeURIComponent(this.rulesForm.username)
-        const password = encodeURIComponent(this.rulesForm.password)
         const { data } = await this.$http({
-          url: `${role.tableName}/login?username=${username}&password=${password}`,
-          method: 'post'
+          url: `${role.tableName}/login`,
+          method: 'post',
+          data: { username: this.rulesForm.username, password: this.rulesForm.password }
         })
         if (!data || data.code !== 0) {
           this.$message.error(data ? data.msg : '登录失败')
           return
         }
 
+        // role 以服务端返回为准，不能信登录页单选框（前端自报身份可伪造）
+        const serverRole = data.role || this.rulesForm.role
         this.$storage.set('Token', data.token)
-        this.$storage.set('role', this.rulesForm.role)
+        this.$storage.set('role', serverRole)
         this.$storage.set('sessionTable', role.tableName)
         this.$storage.set('adminName', this.rulesForm.username)
         this.$message.success('登录成功')
 
         const redirect = String(this.$route.query.redirect || '')
-        let target = { path: role.roleName === '管理员' ? '/index' : '/front' }
+        let target = { path: serverRole === '管理员' ? '/index' : '/front' }
         if (redirect.startsWith('/')) {
           const [path, queryText = ''] = redirect.split('?')
           target = { path, query: Object.fromEntries(new URLSearchParams(queryText)) }

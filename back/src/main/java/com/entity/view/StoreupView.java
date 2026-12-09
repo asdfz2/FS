@@ -19,6 +19,7 @@ import java.io.Serializable;
  */
 @TableName("storeup")
 public class StoreupView  extends StoreupEntity implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(StoreupView.class);
 	private static final long serialVersionUID = 1L;
 
 	public StoreupView(){
@@ -29,7 +30,7 @@ public class StoreupView  extends StoreupEntity implements Serializable {
 			BeanUtils.copyProperties(this, storeupEntity);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
  		
 	}

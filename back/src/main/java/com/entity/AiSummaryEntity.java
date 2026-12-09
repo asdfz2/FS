@@ -16,6 +16,8 @@ public class AiSummaryEntity implements Serializable {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long contentId;
+    /** 生成时的内容版本号：内容重新提交后旧摘要应判过期 */
+    private Integer contentVersion;
     private String summaryText;
     private Integer commentCount;
     private String model;
@@ -43,6 +45,14 @@ public class AiSummaryEntity implements Serializable {
 
     public void setContentId(Long contentId) {
         this.contentId = contentId;
+    }
+
+    public Integer getContentVersion() {
+        return contentVersion;
+    }
+
+    public void setContentVersion(Integer contentVersion) {
+        this.contentVersion = contentVersion;
     }
 
     public String getSummaryText() {

@@ -33,7 +33,7 @@ import com.service.YonghuService;
 import com.service.TokenService;
 import com.utils.PageUtils;
 import com.utils.R;
-import com.utils.MD5Util;
+import com.utils.SqlIdentifierGuard;
 import com.utils.MPUtil;
 import com.utils.CommonUtil;
 
@@ -183,6 +183,14 @@ public class WodehaoyouController {
      */
     @RequestMapping("/update")
     public R update(@RequestBody WodehaoyouEntity wodehaoyou, HttpServletRequest request){
+        if(!"管理员".equals(request.getSession().getAttribute("role"))) {
+            Object currentUserId = request.getSession().getAttribute("userId");
+            WodehaoyouEntity existing = wodehaoyouService.selectById(wodehaoyou.getId());
+            if(existing == null || currentUserId == null || existing.getUserid() == null
+                    || !currentUserId.equals(existing.getUserid())) {
+                return R.error(403, "只能修改自己的好友记录");
+            }
+        }
         //ValidatorUtils.validateEntity(wodehaoyou);
         wodehaoyouService.updateById(wodehaoyou);//全部更新
         return R.ok();
@@ -216,6 +224,7 @@ public class WodehaoyouController {
 	@RequestMapping("/remind/{columnName}/{type}")
 	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "提醒列名");
 		map.put("column", columnName);
 		map.put("type", type);
 		

@@ -201,10 +201,20 @@ function submit() {
     saving.value = true
     try {
       const action = props.entityId ? 'update' : 'save'
+      const payload = { ...form }
+      if (props.entityId) {
+        // UI 承诺「留空则不修改密码」：编辑时必须剔除空密码字段，
+        // 否则后端的全量 updateById 会把空串写进数据库。
+        props.schema.fields
+          .filter((field) => field.type === 'password')
+          .forEach((field) => {
+            if (!payload[field.prop]) delete payload[field.prop]
+          })
+      }
       const { data } = await http({
         url: `${props.schema.endpoint}/${action}`,
         method: 'post',
-        data: { ...form },
+        data: payload,
       })
       if (data?.code === 0) {
         ElMessage.success('保存成功')

@@ -9,6 +9,10 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
@@ -59,22 +63,21 @@ public class OpenAiCompatibleAiClient implements AiClient {
         if (!isConfigured()) {
             throw new IllegalStateException("AI_API_KEY 未配置");
         }
+        // 状态必须是请求局部的：作为单例字段时，并发请求会互相踩「是否已推出帧」的判断
+        AtomicBoolean emitted = new AtomicBoolean(false);
         try {
-            return doStream(prompt, onPayload);
+            return doStream(prompt, onPayload, emitted);
         } catch (Exception first) {
             // 只有一个字都没推给调用方时才安全重试，避免重复帧
-            if (onChunkEmitted.get()) {
+            if (emitted.get()) {
                 throw first;
             }
             log.warn("AI 流式请求失败，重试一次：{}", first.getMessage());
-            return doStream(prompt, onPayload);
+            return doStream(prompt, onPayload, emitted);
         }
     }
 
-    private final AtomicBoolean onChunkEmitted = new AtomicBoolean(false);
-
-    private String doStream(String prompt, Consumer<String> onPayload) throws Exception {
-        onChunkEmitted.set(false);
+    private String doStream(String prompt, Consumer<String> onPayload, AtomicBoolean emitted) throws Exception {
 
         JSONObject body = new JSONObject();
         body.put("model", model);
@@ -123,6 +126,20 @@ public class OpenAiCompatibleAiClient implements AiClient {
 
         StringBuilder full = new StringBuilder();
         int malformedFrames = 0;
+        // HttpRequest.timeout 只约束「收到响应头」，readLine 在上游挂住时会永久阻塞并占住
+        // SseEmitter 工作线程。这里到时直接关闭响应流，让 readLine 抛异常退出。
+        ScheduledExecutorService watchdog = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "ai-stream-watchdog");
+            t.setDaemon(true);
+            return t;
+        });
+        ScheduledFuture<?> watchdogTask = watchdog.schedule(() -> {
+            try {
+                response.body().close();
+            } catch (IOException ignored) {
+                // 关闭失败不影响主流程，主流程的 readLine 仍会正常结束
+            }
+        }, timeoutMs, TimeUnit.MILLISECONDS);
         try (BufferedReader reader = new BufferedReader(
                 new InputStreamReader(response.body(), StandardCharsets.UTF_8))) {
             String line;
@@ -145,7 +162,7 @@ public class OpenAiCompatibleAiClient implements AiClient {
                     String piece = delta == null ? null : delta.getString("content");
                     if (StringUtils.isNotEmpty(piece)) {
                         full.append(piece);
-                        onChunkEmitted.set(true);
+                        emitted.set(true);
                         // 透传 OpenAI 兼容增量帧：浏览器侧直接按该协议解析
                         onPayload.accept(payload);
                     }
@@ -157,6 +174,11 @@ public class OpenAiCompatibleAiClient implements AiClient {
                     log.debug("跳过无法解析的 SSE 帧：{}", abbrev(payload, 80));
                 }
             }
+        } catch (IOException readError) {
+            throw new AiClientException(504, "AI 流式读取超时或中断，请稍后再试", readError);
+        } finally {
+            watchdogTask.cancel(false);
+            watchdog.shutdownNow();
         }
 
         String text = full.toString().trim();

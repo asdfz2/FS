@@ -10,6 +10,7 @@ import java.net.URL;
  * HttpClient工具类
  */
 public class HttpClientUtils {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(HttpClientUtils.class);
 
     /**
      * @param uri
@@ -32,7 +33,7 @@ public class HttpClientUtils {
             in.close();
             return res;
         }catch (Exception e) {
-            e.printStackTrace();
+            log.warn("操作失败", e);
             return null;
         }
 

@@ -39,11 +39,16 @@ public class AiSummaryController {
     @Value("${ai.timeout-ms:30000}")
     private long aiTimeoutMs;
 
-    private final ExecutorService aiExecutor = Executors.newFixedThreadPool(2, r -> {
-        Thread t = new Thread(r, "ai-summary-stream");
-        t.setDaemon(true);
-        return t;
-    });
+    // 有界队列 + 最大 4 线程：原无界队列在慢上游下可无限堆积任务并 OOM
+    private final ExecutorService aiExecutor = new java.util.concurrent.ThreadPoolExecutor(
+            2, 4, 60L, java.util.concurrent.TimeUnit.SECONDS,
+            new java.util.concurrent.ArrayBlockingQueue<>(16),
+            r -> {
+                Thread t = new Thread(r, "ai-summary-stream");
+                t.setDaemon(true);
+                return t;
+            },
+            new java.util.concurrent.ThreadPoolExecutor.AbortPolicy());
 
     /**
      * 读取缓存摘要。无缓存时 data 为 null，并附带 minComments / commentCount（当前评论数）。
@@ -97,22 +102,31 @@ public class AiSummaryController {
         emitter.onTimeout(() -> log.warn("AI 摘要 SSE 超时：contentId={}", id));
         emitter.onError(error -> log.warn("AI 摘要 SSE 异常：contentId={}, error={}", id, error.getMessage()));
 
-        aiExecutor.execute(() -> streamToEmitter(id, userId, emitter));
+        try {
+            aiExecutor.execute(() -> streamToEmitter(id, userId, emitter));
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            // 队列已满，不让错误落到 Spring 默认 500
+            emitter.completeWithError(e);
+        }
         return emitter;
     }
 
     /** 校验/预检失败：单帧错误（带 code）后立即完成，不占用真实配额 */
     private SseEmitter errorEmitter(int code, String msg) {
         SseEmitter emitter = new SseEmitter(10_000L);
-        aiExecutor.execute(() -> {
-            try {
-                emitter.send(SseEmitter.event().data(errorFrame(code, msg)));
-                emitter.complete();
-            } catch (Exception e) {
-                log.warn("发送 AI 错误帧失败：{}", e.getMessage());
-                emitter.completeWithError(e);
-            }
-        });
+        try {
+            aiExecutor.execute(() -> {
+                try {
+                    emitter.send(SseEmitter.event().data(errorFrame(code, msg)));
+                    emitter.complete();
+                } catch (Exception e) {
+                    log.warn("发送 AI 错误帧失败：{}", e.getMessage());
+                    emitter.completeWithError(e);
+                }
+            });
+        } catch (java.util.concurrent.RejectedExecutionException e) {
+            emitter.completeWithError(e);
+        }
         return emitter;
     }
 

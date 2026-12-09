@@ -4,8 +4,8 @@
       <p class="eyebrow">FEEDBACK</p>
       <h3>最近留言</h3>
     </header>
-    <ul class="list">
-      <li v-for="(item, i) in list" :key="i" class="item">
+    <ul v-if="list.length" class="list">
+      <li v-for="(item, i) in list" :key="item.id || i" class="item">
         <div class="avatar">{{ avatarText(item.name) }}</div>
         <div class="body">
           <div class="meta">
@@ -16,21 +16,36 @@
         </div>
       </li>
     </ul>
+    <p v-else class="empty">还没有留言。</p>
   </div>
 </template>
 <script>
 export default {
   data() {
-    return {
-      list: [
-        { name: 'MaskLin', content: '这个项目把 SSM 课程设计讲得很明白，文章末尾有源码。', createTime: '5月02日 00:00' },
-        { name: '小满',   content: 'UI 终于有杂志感了 — 完全不是 AI 默认风。',                 createTime: '5月04日 00:00' },
-        { name: 'anonymous', content: '想知道前端是怎么改造的，作者能给个 PR 吗？',          createTime: '5月05日 14:21' }
-      ]
-    }
+    return { list: [] }
+  },
+  mounted() {
+    this.loadLatest()
   },
   methods: {
-    avatarText(name) { return (name || '?').slice(0, 1).toUpperCase() }
+    avatarText(name) { return (name || '?').slice(0, 1).toUpperCase() },
+    async loadLatest() {
+      // 真实评论：按时间倒序取最近 5 条，不使用任何写死留言
+      try {
+        const { data } = await this.$http({ url: 'discussmeishijianshang/list?page=1&limit=1000', method: 'get' })
+        if (!data || data.code !== 0) return
+        const items = data.data?.list || []
+        items.sort((a, b) => String(b.addtime || '').localeCompare(String(a.addtime || '')))
+        this.list = items.slice(0, 5).map((item) => ({
+          id: item.id,
+          name: item.nickname || item.userid || '匿名用户',
+          content: item.content || '',
+          createTime: item.addtime || ''
+        }))
+      } catch {
+        this.list = []
+      }
+    }
   }
 }
 </script>
@@ -61,6 +76,7 @@ export default {
     color: var(--ink);
   }
 }
+.empty { margin: 0; color: var(--ink-mute); font-size: 14px; }
 .list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; }
 .item {
   display: flex;

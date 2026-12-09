@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.annotation.IgnoreAuth;
+import com.annotation.RequireAdmin;
 
 import com.entity.DiscussmeishijianshangEntity;
 import com.entity.view.DiscussmeishijianshangView;
@@ -31,8 +32,8 @@ import com.service.DiscussmeishijianshangService;
 import com.service.TokenService;
 import com.utils.PageUtils;
 import com.utils.R;
-import com.utils.MD5Util;
 import com.utils.MPUtil;
+import com.utils.SqlIdentifierGuard;
 import com.utils.CommonUtil;
 
 
@@ -55,6 +56,7 @@ public class DiscussmeishijianshangController {
      * 后端列表
      */
     @RequestMapping("/page")
+    @RequireAdmin
     public R page(@RequestParam Map<String, Object> params,DiscussmeishijianshangEntity discussmeishijianshang,
 		HttpServletRequest request){
         EntityWrapper<DiscussmeishijianshangEntity> ew = new EntityWrapper<DiscussmeishijianshangEntity>();
@@ -142,6 +144,7 @@ public class DiscussmeishijianshangController {
         if(discussmeishijianshang.getUserid() == null) {
             return R.error(401, "请先登录");
         }
+        ValidatorUtils.validateEntity(discussmeishijianshang);
     	discussmeishijianshang.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
         discussmeishijianshangService.insert(discussmeishijianshang);
         return R.ok();
@@ -162,6 +165,7 @@ public class DiscussmeishijianshangController {
      * 修改
      */
     @RequestMapping("/update")
+    @RequireAdmin
     public R update(@RequestBody DiscussmeishijianshangEntity discussmeishijianshang, HttpServletRequest request){
         //ValidatorUtils.validateEntity(discussmeishijianshang);
         discussmeishijianshangService.updateById(discussmeishijianshang);//全部更新
@@ -173,6 +177,7 @@ public class DiscussmeishijianshangController {
      * 删除
      */
     @RequestMapping("/delete")
+    @RequireAdmin
     public R delete(@RequestBody Long[] ids){
         discussmeishijianshangService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
@@ -182,8 +187,10 @@ public class DiscussmeishijianshangController {
      * 提醒接口
      */
 	@RequestMapping("/remind/{columnName}/{type}")
-	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
+	@RequireAdmin
+	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request,
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "提醒列名");
 		map.put("column", columnName);
 		map.put("type", type);
 		

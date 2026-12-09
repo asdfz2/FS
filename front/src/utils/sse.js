@@ -108,10 +108,11 @@ export async function streamSse(url, { headers = {}, signal, onChunk, onDone, on
       onDone?.()
     }
   }
-  const failOnce = msg => {
+  const failOnce = (msg, code) => {
     if (!finished) {
       finished = true
-      onError?.(msg)
+      // 保留后端错误码（如 429），否则 useAiSummary 只能靠文案正则猜
+      onError?.(msg, code)
     }
   }
 

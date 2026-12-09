@@ -31,7 +31,7 @@ import com.service.StoreupService;
 import com.service.TokenService;
 import com.utils.PageUtils;
 import com.utils.R;
-import com.utils.MD5Util;
+import com.utils.SqlIdentifierGuard;
 import com.utils.MPUtil;
 import com.utils.CommonUtil;
 
@@ -104,18 +104,30 @@ public class StoreupController {
      * 后端详情
      */
     @RequestMapping("/info/{id}")
-    public R info(@PathVariable("id") Long id){
-        StoreupEntity storeup = storeupService.selectById(id);
-        return R.ok().put("data", storeup);
+    public R info(@PathVariable("id") Long id, HttpServletRequest request){
+        StoreupEntity record = storeupService.selectById(id);
+        Object currentUserId = request.getSession().getAttribute("userId");
+        boolean isAdmin = "管理员".equals(request.getSession().getAttribute("role"));
+        if(!isAdmin && (currentUserId == null || record == null
+                || record.getUserid() == null || !currentUserId.equals(record.getUserid()))) {
+            return R.error(403, "无权访问此收藏记录");
+        }
+        return R.ok().put("data", record);
     }
 
     /**
      * 前端详情
      */
     @RequestMapping("/detail/{id}")
-    public R detail(@PathVariable("id") Long id){
-        StoreupEntity storeup = storeupService.selectById(id);
-        return R.ok().put("data", storeup);
+    public R detail(@PathVariable("id") Long id, HttpServletRequest request){
+        StoreupEntity record = storeupService.selectById(id);
+        Object currentUserId = request.getSession().getAttribute("userId");
+        boolean isAdmin = "管理员".equals(request.getSession().getAttribute("role"));
+        if(!isAdmin && (currentUserId == null || record == null
+                || record.getUserid() == null || !currentUserId.equals(record.getUserid()))) {
+            return R.error(403, "无权访问此收藏记录");
+        }
+        return R.ok().put("data", record);
     }
     
 
@@ -126,11 +138,9 @@ public class StoreupController {
      */
     @RequestMapping("/save")
     public R save(@RequestBody StoreupEntity storeup, HttpServletRequest request){
-    	storeup.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(storeup);
     	storeup.setUserid((Long)request.getSession().getAttribute("userId"));
-        storeupService.insert(storeup);
-        return R.ok();
+        return insertStoreupOnce(storeup);
     }
     
     /**
@@ -138,11 +148,36 @@ public class StoreupController {
      */
     @RequestMapping("/add")
     public R add(@RequestBody StoreupEntity storeup, HttpServletRequest request){
-    	storeup.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
     	//ValidatorUtils.validateEntity(storeup);
     	storeup.setUserid((Long)request.getSession().getAttribute("userId"));
-        storeupService.insert(storeup);
-        return R.ok();
+        return insertStoreupOnce(storeup);
+    }
+
+    // 收藏防重：先按 (userid, refid, tablename) 查存，命中直接幂等返回原 id；
+    // 并发下由唯一键兜底，DuplicateKey 后回查原记录返回其 id（前端取消收藏要用这个 id）
+    private R insertStoreupOnce(StoreupEntity storeup) {
+        ValidatorUtils.validateEntity(storeup);
+        StoreupEntity existing = storeupService.selectOne(new EntityWrapper<StoreupEntity>()
+                .eq("userid", storeup.getUserid())
+                .eq("refid", storeup.getRefid())
+                .eq("tablename", storeup.getTablename()));
+        if (existing != null) {
+            return R.ok().put("data", existing.getId());
+        }
+        storeup.setId(new Date().getTime() + new Double(Math.floor(Math.random() * 1000)).longValue());
+        try {
+            storeupService.insert(storeup);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            StoreupEntity raced = storeupService.selectOne(new EntityWrapper<StoreupEntity>()
+                    .eq("userid", storeup.getUserid())
+                    .eq("refid", storeup.getRefid())
+                    .eq("tablename", storeup.getTablename()));
+            if (raced != null) {
+                return R.ok().put("data", raced.getId());
+            }
+            throw e;
+        }
+        return R.ok().put("data", storeup.getId());
     }
 
     /**
@@ -150,8 +185,14 @@ public class StoreupController {
      */
     @RequestMapping("/update")
     public R update(@RequestBody StoreupEntity storeup, HttpServletRequest request){
-        //ValidatorUtils.validateEntity(storeup);
-        storeupService.updateById(storeup);//全部更新
+        StoreupEntity record = storeupService.selectById(storeup.getId());
+        Object currentUserId = request.getSession().getAttribute("userId");
+        boolean isAdmin = "管理员".equals(request.getSession().getAttribute("role"));
+        if(!isAdmin && (currentUserId == null || record == null
+                || record.getUserid() == null || !currentUserId.equals(record.getUserid()))) {
+            return R.error(403, "无权访问此收藏记录");
+        }
+        storeupService.updateById(storeup);
         return R.ok();
     }
     
@@ -160,7 +201,18 @@ public class StoreupController {
      * 删除
      */
     @RequestMapping("/delete")
-    public R delete(@RequestBody Long[] ids){
+    public R delete(@RequestBody Long[] ids, HttpServletRequest request){
+        Object currentUserId = request.getSession().getAttribute("userId");
+        boolean isAdmin = "管理员".equals(request.getSession().getAttribute("role"));
+        if(!isAdmin) {
+            for(Long id : ids) {
+                StoreupEntity record = storeupService.selectById(id);
+                if(currentUserId == null || record == null || record.getUserid() == null
+                        || !currentUserId.equals(record.getUserid())) {
+                    return R.error(403, "无权删除此收藏记录");
+                }
+            }
+        }
         storeupService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }
@@ -171,6 +223,7 @@ public class StoreupController {
 	@RequestMapping("/remind/{columnName}/{type}")
 	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "提醒列名");
 		map.put("column", columnName);
 		map.put("type", type);
 		

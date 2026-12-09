@@ -2,7 +2,7 @@
 
 一个前后端分离的校园美食分享平台。前台支持浏览、搜索、详情、收藏、投稿和好友功能；后台提供内容审核、用户、评论和轮播图管理。
 
-项目定位是完整业务系统练习，不是生产系统。已部署阿里云 2核2G 服务器（Docker 单机编排），纯 IP 访问，域名备案进行中；压测和生产级安全加固仍在后续计划中。
+项目定位是完整业务系统练习，不是生产系统。已部署阿里云 2核2G 服务器（Docker 单机编排），纯 IP + HTTP 访问，域名备案中、尚未启用 HTTPS；所有美食、用户、评论、点击量均为合成演示数据（同一时间戳批量生成，图片来自公开图库），不代表真实用户、真实商家或运营数据。压测和生产级安全加固仍在后续计划中。
 
 源码：[github.com/asdfz2/FS](https://github.com/asdfz2/FS)
 
@@ -31,7 +31,7 @@
 - 富文本介绍渲染前使用 DOMPurify 过滤
 - 详情页 AI 食客共识：基于评论的缓存摘要 + SSE 流式生成（SseEmitter）、过期提示、每日限额
 - 登录注册、Token 请求头、路由守卫和基础角色控制
-- 收藏、点赞、踩、评论、好友添加
+- 收藏、点赞、踩、评论、好友添加（点赞/踩与收藏服务端唯一键防重）
 - 管理端工作台图表、内容维护和用户管理
 
 ## 安全实现
@@ -42,20 +42,24 @@
 - 数据库密码通过 `DB_PASSWORD` 环境变量注入
 - AI 接口密钥通过 `AI_API_KEY` 环境变量注入，浏览器不接触；摘要 GET 匿名可读，POST 生成需登录，同一内容 10 分钟 1 次、全站每日 100 次（`ai_usage` 配额日志计数）
 - AI 输出按不可信内容处理：marked 转 HTML → DOMPurify 过滤 → 才 `v-html`，顺序不可反
-- 开发环境 CORS 只允许 localhost / 127.0.0.1 的 8080 与 8081
-- 文件上传校验扩展名白名单
-- 服务端按接口路径校验管理员 Token
+- 生产为同源部署（Nginx 反代 `/api`），不需要 CORS；跨域部署时用 `APP_CORS_ALLOWED_ORIGINS` 配置实际域名白名单
+- 文件上传校验扩展名白名单并按魔数核对真实图片内容，svg 等可携带脚本的类型不收
+- 服务端按接口路径校验管理员 Token；`@RequireAdmin` 优先于 `@IgnoreAuth`，双注解接口按管理员门槛执行
+- 登录凭据走请求体（POST JSON），不再拼进 URL query；密码重置与 defaultuser 全系接口需管理员权限
+- 配置公开列表/详情对非管理员剔除密钥行（baidu_ditu_ak、APIKey、SecretKey、AppID）
+- 点赞/踩与收藏服务端防重：投票记录表 + 唯一键、计数原子自增；收藏按 (userid, refid, tablename) 查存幂等
+- 创建接口恢复参数校验（用户名/密码/美食名/评论内容等必填），校验失败统一返 400
 
 限制：
 
 - 自研 Token 方案没有刷新令牌、设备管理和防重放设计
 - 路由守卫只控制前端入口，真正的权限依赖后端接口校验
-- 当前 CORS 白名单面向本地开发，公开部署前必须改成实际域名
+- `docker-compose.yml` 中 `APP_CORS_ALLOWED_ORIGINS` 为空（同源）；若改为前后端分离域名，必须填实际域名，不能留 localhost 白名单
 - 示例账号和演示数据不适合暴露到公网
 
 ## 本地运行
 
-环境要求：JDK 17+、Maven 3.8+、MySQL 8+、Node.js 18+。
+环境要求：JDK 17+、Maven 3.8+、MySQL 8+、Node.js 22+（CI 用 20，Docker 构建用 22）。
 
 ```bash
 # 1. 准备数据库
@@ -81,13 +85,14 @@ npm install
 npm run dev
 ```
 
-演示账号：
+演示账号（种子口令，每个账号独立，部署到公网后必须立即改密；存量库执行 `sql/migrations/20261209_rotate_seed_passwords.sql` 轮换）：
 
 | 角色 | 用户名 | 密码 |
 | --- | --- | --- |
+| 管理员 | `admin` | `***REDACTED***` |
 | 普通用户 | `用户1` | `***REDACTED***` |
 
-管理员账号不在公开仓库和简历中提供，管理端功能通过录屏或本地环境演示。
+其余种子账号口令同为演示值：`yonghu` 表用户3–6 为 `***REDACTED***`…`***REDACTED***`，账号 `1`/`2` 为 `***REDACTED***`/`***REDACTED***`；`defaultuser` 表用户名1–6 为 `***REDACTED***`…`***REDACTED***`。
 
 ## 检查命令
 
@@ -102,10 +107,10 @@ npm run check:bundle # 检查首屏、分包和中文字体体积
 
 当前前端检查结果：
 
-- 10 个 Vitest 测试文件、44 个单元测试通过（含 AI 摘要 SSE 解析、状态机和渲染链 24 个）。
-- 14 条 Playwright 流程通过，覆盖 URL 状态、搜索、分页、请求竞态、收藏回滚、返回滚动恢复、用户投稿重提、管理员审核、登录守卫、移动端宽度、AI 缓存渲染 / 流式生成 / 过期提示 / 未登录态 / 日限额文案。
-- 16 个 API 契约测试通过（原 8 个 + AI 接口 8 个）；15 个 AI 服务单元测试通过；另有 5 个真实 MySQL 集成测试通过。
-- 入口 JS 为 120.0 KB gzip，最大 chunk 为 330.7 KB 不回退（marked 落在详情页异步 chunk，不占首屏）。
+- 10 个 Vitest 测试文件、50 个单元测试通过（含 AI 摘要 SSE 解析、状态机和渲染链 24 个）。
+- 16 条 Playwright 流程通过（全部为前端路由 mock，不启动 Spring Boot、不连接真实数据库，本质是组件集成测试而非端到端测试），覆盖 URL 状态、搜索、分页、请求竞态、收藏回滚、返回滚动恢复、用户投稿重提、管理员审核、登录守卫、移动端宽度、AI 缓存渲染 / 流式生成 / 过期提示 / 未登录态 / 日限额文案。
+- 16 个 Controller 参数装配测试通过（原 8 个 + AI 接口 8 个，Service 层均被 mock，不验证真实业务行为）；15 个 AI 服务单元测试通过；安全与防重回归测试 15 个通过（SecurityHardeningTests 7 + P1HardeningUnitTests 8，覆盖鉴权门槛、配置密钥过滤、投票/收藏防重、上传魔数、标识符守卫）；5 个真实 MySQL 集成测试由 GitHub Actions 运行，本地默认跳过（需 `RUN_MYSQL_IT=true`），不算"本地已验证"。
+- 入口 JS 为 119.7 KB gzip，最大 chunk 为 329.9 KB 不回退（marked 落在详情页异步 chunk，不占首屏）。
 - 移除完整中文 Web Font 后，构建不再输出 Noto Sans SC 字体文件，中文正文使用系统字体栈。
 
 关键取舍和演示顺序见 [CASE-STUDY.md](CASE-STUDY.md)。
@@ -166,7 +171,7 @@ mysql -uroot -p fs < sql/migrations/20261113_ai_summary_seed.sql
 - `Dockerfile` 内置阿里云 Maven 镜像源、`Dockerfile.web` 内置 npmmirror：大陆服务器直连 Maven Central / npmjs 容易连接停滞导致构建卡死
 - `docker-compose.yml` 内置 JVM 堆上限（`-Xmx384m`）与 MySQL 裁剪（关闭 performance_schema、缩小 buffer pool），适配 2核2G 小内存机器
 - 服务器建议先开 2GB swap 再首次构建；2C2G 上首次构建约 5–15 分钟
-- **字体自托管**：`@fontsource/fraunces`（英文标题）+ `@fontsource/noto-sans-sc`（中文正文），运行时零外部网络，规避大陆 `fonts.googleapis.com` 不可达导致的字体回退到宋体/微软雅黑
+- **字体自托管**：`@fontsource/fraunces` 仅用于英文标题与装饰性文字，运行时零外部网络，规避大陆 `fonts.googleapis.com` 不可达；中文正文走系统字体栈，不再打包完整中文字体（构建产物已核实为 0 个中文字体文件）
 
 ### 2核2G 小内存更新前端（推荐路径）
 
@@ -206,7 +211,7 @@ FS.sql                 # 数据库初始化脚本
 
 ## 已知限制与后续计划
 
-1. 域名备案进行中，通过后把 Demo 切换到域名 + HTTPS 访问。
+1. 域名备案进行中；当前 Token 通过明文 HTTP 传输，正式使用前必须完成备案并在 nginx 配置 TLS（证书的申请与部署需在有域名后进行，本仓库不含证书）。
 2. 继续补齐后台通用组件的交互与边界测试。
 3. 扩展 API 集成测试覆盖面，并补充部署后健康检查。
 4. 将当前构建指标接入 Lighthouse CI，持续跟踪 LCP 和 CLS。

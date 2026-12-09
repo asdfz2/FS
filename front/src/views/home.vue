@@ -120,7 +120,6 @@ export default {
         if (data?.code === 0) {
           const total = (data.data?.list || []).reduce((s, x) => s + (Number(x.clicknum) || 0), 0)
           this.stats.view = total.toLocaleString()
-          this.stats.viewDelta = '+12% MoM'
         }
       } catch {}
       await Promise.all(tasks)
@@ -130,7 +129,7 @@ export default {
         const { data } = await this.$http({ url: `${table}/list?page=1&limit=1`, method: 'get' })
         if (data?.code === 0) {
           this.stats[key] = (data.data?.total ?? 0).toLocaleString()
-          this.stats[deltaKey] = '稳步增长'
+          this.stats[deltaKey] = ''
         }
       } catch {}
     }

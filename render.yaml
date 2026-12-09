@@ -1,3 +1,6 @@
+# 已废弃：实际部署在阿里云 2核2G 单机（见 DEPLOY-ALIYUN.md），Demo 为 http://<server-ip>。
+# 本文件是早期 Render free 方案的残留，未注入 AI_API_KEY，且 free 套餐只有 512MB 内存、
+# 空闲 15 分钟休眠、冷启动约 1 分钟，不能用于生产环境。仅作历史参考，不要据此部署。
 services:
   - type: web
     name: fs-api

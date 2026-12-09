@@ -57,33 +57,43 @@ export default {
   },
   methods: {
     goBack() { this.$router.go(-1) },
-    onUpdateHandler() {
-      this.$refs['ruleForm'].validate(valid => {
-        if (!valid) return
-        const oldPwd = this.user.mima || this.user.password
-        if (this.ruleForm.password !== oldPwd) {
-          this.$message.error('原密码错误')
+    async onUpdateHandler() {
+      const valid = await new Promise(resolve => this.$refs['ruleForm'].validate(resolve))
+      if (!valid) return
+      if (this.ruleForm.newpassword !== this.ruleForm.repassword) {
+        this.$message.error('两次密码输入不一致')
+        return
+      }
+      this.submitting = true
+      try {
+        const sessionTable = this.$storage.get('sessionTable')
+        const username = encodeURIComponent(this.user.yonghuming || this.user.username || '')
+        const password = encodeURIComponent(this.ruleForm.password)
+        // 原密码交给后端用 BCrypt 校验；前端拿明文和哈希做 !== 比较永远不相等
+        const { data: auth } = await this.$http({
+          url: `${sessionTable}/login?username=${username}&password=${password}`,
+          method: 'post'
+        })
+        if (!auth || auth.code !== 0) {
+          this.$message.error(auth ? auth.msg : '原密码错误')
           return
         }
-        if (this.ruleForm.newpassword !== this.ruleForm.repassword) {
-          this.$message.error('两次密码输入不一致')
-          return
-        }
-        this.submitting = true
-        this.user.password = this.ruleForm.newpassword
-        this.user.mima = this.ruleForm.newpassword
-        this.$http({
-          url: `${this.$storage.get('sessionTable')}/update`,
+        // 只提交 id + 新密码，避免把整个用户对象（含 role 等字段）回写
+        const { data } = await this.$http({
+          url: `${sessionTable}/update`,
           method: 'post',
-          data: this.user
-        }).then(({ data }) => {
-          if (data && data.code === 0) {
-            this.$message.success('修改成功，下次登录生效')
-          } else {
-            this.$message.error(data.msg)
-          }
-        }).finally(() => { this.submitting = false })
-      })
+          data: { id: this.user.id, mima: this.ruleForm.newpassword }
+        })
+        if (data && data.code === 0) {
+          this.$message.success('修改成功，下次登录生效')
+        } else {
+          this.$message.error(data ? data.msg : '修改失败')
+        }
+      } catch {
+        this.$message.error('服务暂时不可用')
+      } finally {
+        this.submitting = false
+      }
     }
   }
 };

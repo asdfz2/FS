@@ -30,6 +30,7 @@ import com.baomidou.mybatisplus.enums.IdType;
  */
 @TableName("discussmeishijianshang")
 public class DiscussmeishijianshangEntity<T> implements Serializable {
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(DiscussmeishijianshangEntity.class);
 	private static final long serialVersionUID = 1L;
 
 
@@ -42,7 +43,7 @@ public class DiscussmeishijianshangEntity<T> implements Serializable {
 			BeanUtils.copyProperties(this, t);
 		} catch (IllegalAccessException | InvocationTargetException e) {
 			// TODO Auto-generated catch block
-			e.printStackTrace();
+			log.warn("操作失败", e);
 		}
 	}
 	
@@ -55,6 +56,7 @@ public class DiscussmeishijianshangEntity<T> implements Serializable {
 	 * 关联表id
 	 */
 					
+	@NotNull(message = "评论对象不能为空")
 	private Long refid;
 	
 	/**
@@ -73,6 +75,7 @@ public class DiscussmeishijianshangEntity<T> implements Serializable {
 	 * 评论内容
 	 */
 					
+	@NotBlank(message = "评论内容不能为空")
 	private String content;
 	
 	/**

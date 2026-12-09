@@ -243,8 +243,8 @@ class MySqlApiIntegrationTests {
 
     private String login(String path, String username) throws Exception {
         MvcResult result = mockMvc.perform(post(path)
-                        .param("username", username)
-                        .param("password", TEST_PASSWORD))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"" + TEST_PASSWORD + "\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andReturn();

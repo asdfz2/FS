@@ -3,6 +3,8 @@ package com.entity;
 import java.io.Serializable;
 import java.util.Date;
 
+import javax.validation.constraints.NotBlank;
+
 import com.baomidou.mybatisplus.annotations.TableId;
 import com.baomidou.mybatisplus.annotations.TableName;
 import com.baomidou.mybatisplus.enums.IdType;
@@ -20,11 +22,13 @@ public class UserEntity implements Serializable {
 	/**
 	 * 用户账号
 	 */
+	@NotBlank(message = "用户名不能为空")
 	private String username;
 	
 	/**
 	 * 密码
 	 */
+	@NotBlank(message = "密码不能为空")
 	private String password;
 	
 	/**

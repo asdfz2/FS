@@ -31,7 +31,7 @@ public class ValidatorUtils {
         Set<ConstraintViolation<Object>> constraintViolations = validator.validate(object, groups);
         if (!constraintViolations.isEmpty()) {
         	ConstraintViolation<Object> constraint = (ConstraintViolation<Object>)constraintViolations.iterator().next();
-            throw new EIException(constraint.getMessage());
+            throw new EIException(constraint.getMessage(), 400);
         }
     }
     

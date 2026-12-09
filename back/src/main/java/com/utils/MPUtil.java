@@ -105,13 +105,14 @@ public class MPUtil {
 				if(key.endsWith("_start")) {
 					columnName = key.substring(0, key.indexOf("_start"));
 					if(StringUtils.isNotBlank(params.get(key).toString())) {
-						wrapper.ge(columnName, params.get(key));
+						// 列名来自请求参数键，必须过标识符守卫，否则 _start 键即注入点
+						wrapper.ge(SqlIdentifierGuard.requireSafeIdentifier(columnName, "查询字段"), params.get(key));
 					}
 				}
 				if(key.endsWith("_end")) {
 					columnName = key.substring(0, key.indexOf("_end"));
 					if(StringUtils.isNotBlank(params.get(key).toString())) {
-						wrapper.le(columnName, params.get(key));
+						wrapper.le(SqlIdentifierGuard.requireSafeIdentifier(columnName, "查询字段"), params.get(key));
 					}
 				}
 			}
@@ -123,11 +124,15 @@ public class MPUtil {
 			if(params.get("order") != null && StringUtils.isNotBlank(params.get("order").toString())) {
 				order = params.get("order").toString();
 			}
-			if(params.get("sort") != null && StringUtils.isNotBlank(params.get("sort").toString())) {
+			Object sortValue = params.get("sort");
+			if(sortValue != null && StringUtils.isNotBlank(sortValue.toString())) {
+				// MyBatis-Plus 2.x 的 orderAsc/orderDesc 会把列名直接拼进 SQL，
+				// 必须先校验为合法标识符，否则 sort 参数即注入点。
+				String sortColumn = SqlIdentifierGuard.requireSafeIdentifier(sortValue.toString(), "排序字段");
 				if(order.equalsIgnoreCase("desc")) {
-					wrapper.orderDesc(Arrays.asList(params.get("sort")));
+					wrapper.orderDesc(Arrays.asList(sortColumn));
 				} else {
-					wrapper.orderAsc(Arrays.asList(params.get("sort")));
+					wrapper.orderAsc(Arrays.asList(sortColumn));
 				}
 			}
 			return wrapper;

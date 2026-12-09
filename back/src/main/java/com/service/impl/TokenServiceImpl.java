@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
@@ -75,5 +76,13 @@ public class TokenServiceImpl extends ServiceImpl<TokenDao, TokenEntity> impleme
 			return null;
 		}
 		return tokenEntity;
+	}
+
+	@Override
+	public void invalidateToken(String token) {
+		if (StringUtils.isBlank(token)) {
+			return;
+		}
+		this.delete(new EntityWrapper<TokenEntity>().eq("token", token));
 	}
 }

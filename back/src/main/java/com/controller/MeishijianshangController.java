@@ -23,18 +23,21 @@ import org.springframework.web.bind.annotation.RestController;
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.annotation.IgnoreAuth;
+import com.annotation.RequireAdmin;
 
 import com.entity.MeishijianshangEntity;
 import com.entity.TokenEntity;
 import com.entity.vo.ContentReviewResult;
 import com.entity.view.MeishijianshangView;
 
+import com.entity.MeishijianshangVoteEntity;
 import com.service.ContentReviewService;
 import com.service.MeishijianshangService;
+import com.service.MeishijianshangVoteService;
 import com.service.TokenService;
 import com.utils.PageUtils;
 import com.utils.R;
-import com.utils.MD5Util;
+import com.utils.SqlIdentifierGuard;
 import com.utils.MPUtil;
 import com.utils.CommonUtil;
 
@@ -57,13 +60,17 @@ public class MeishijianshangController {
 
     @Autowired
     private TokenService tokenService;
-    
+
+    @Autowired
+    private MeishijianshangVoteService voteService;
+
 
 
     /**
      * 后端列表
      */
     @RequestMapping("/page")
+    @RequireAdmin
     public R page(@RequestParam Map<String, Object> params,MeishijianshangEntity meishijianshang,
 		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date fabushijianstart, 
     		@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Date fabushijianend,
@@ -152,14 +159,53 @@ public class MeishijianshangController {
      * 赞或踩
      */
     @RequestMapping("/thumbsup/{id}")
-    public R vote(@PathVariable("id") String id,String type){
-        MeishijianshangEntity meishijianshang = meishijianshangService.selectById(id);
-        if(type.equals("1")) {
-        	meishijianshang.setThumbsupnum(meishijianshang.getThumbsupnum()+1);
-        } else {
-        	meishijianshang.setCrazilynum(meishijianshang.getCrazilynum()+1);
+    public R vote(@PathVariable("id") String id,String type,HttpServletRequest request){
+        // 防重：投票记录表 + (userid, content_id, vote_type) 唯一键；计数用原子自增，不再读改写
+        Object userIdAttr = request.getSession().getAttribute("userId");
+        if (userIdAttr == null) {
+            return R.error(401, "请先登录");
         }
-        meishijianshangService.updateById(meishijianshang);
+        Long userId = (Long) userIdAttr;
+        String column;
+        int voteType;
+        if ("1".equals(type)) {
+            column = "thumbsupnum";
+            voteType = 1;
+        } else if ("2".equals(type)) {
+            column = "crazilynum";
+            voteType = 2;
+        } else {
+            return R.error(400, "投票类型不合法");
+        }
+        Long contentId;
+        try {
+            contentId = Long.valueOf(id);
+        } catch (NumberFormatException e) {
+            return R.error(400, "内容id不合法");
+        }
+        if (meishijianshangService.selectById(contentId) == null) {
+            return R.error(404, "内容不存在");
+        }
+        MeishijianshangVoteEntity existing = voteService.selectOne(
+                new EntityWrapper<MeishijianshangVoteEntity>()
+                        .eq("userid", userId)
+                        .eq("content_id", contentId)
+                        .eq("vote_type", voteType));
+        if (existing != null) {
+            return R.error(409, "已经点过啦");
+        }
+        MeishijianshangVoteEntity vote = new MeishijianshangVoteEntity();
+        vote.setUserid(userId);
+        vote.setContentId(contentId);
+        vote.setVoteType(voteType);
+        vote.setAddtime(new Date());
+        try {
+            voteService.insert(vote);
+        } catch (org.springframework.dao.DuplicateKeyException e) {
+            // 并发下唯一键兜底，后到的请求同样按重复处理
+            return R.error(409, "已经点过啦");
+        }
+        meishijianshangService.incrementVote(contentId, column);
         return R.ok("投票成功");
     }
 
@@ -167,6 +213,7 @@ public class MeishijianshangController {
      * 后端保存
      */
     @RequestMapping("/save")
+    @RequireAdmin
     public R save(@RequestBody MeishijianshangEntity meishijianshang, HttpServletRequest request){
     	meishijianshang.setId(new Date().getTime()+new Double(Math.floor(Math.random()*1000)).longValue());
 		meishijianshang.setAuditStatus("APPROVED");
@@ -175,7 +222,7 @@ public class MeishijianshangController {
 		meishijianshang.setAuditTime(new Date());
 		meishijianshang.setContentVersion(1);
 		meishijianshang.setSubmitTime(new Date());
-    	//ValidatorUtils.validateEntity(meishijianshang);
+    	ValidatorUtils.validateEntity(meishijianshang);
         meishijianshangService.insert(meishijianshang);
         return R.ok();
     }
@@ -194,7 +241,7 @@ public class MeishijianshangController {
 		meishijianshang.setAuditTime(null);
 		meishijianshang.setContentVersion(1);
 		meishijianshang.setSubmitTime(new Date());
-    	//ValidatorUtils.validateEntity(meishijianshang);
+    	ValidatorUtils.validateEntity(meishijianshang);
         meishijianshangService.insert(meishijianshang);
         return R.ok("投稿已提交，等待审核");
     }
@@ -203,6 +250,7 @@ public class MeishijianshangController {
      * 修改
      */
     @RequestMapping("/update")
+    @RequireAdmin
     public R update(@RequestBody MeishijianshangEntity meishijianshang, HttpServletRequest request){
         //ValidatorUtils.validateEntity(meishijianshang);
 		MeishijianshangEntity existing = meishijianshangService.selectById(meishijianshang.getId());
@@ -271,6 +319,7 @@ public class MeishijianshangController {
 	}
 
 	@RequestMapping("/review")
+	@RequireAdmin
 	public R review(@RequestBody Map<String, Object> payload, HttpServletRequest request){
 		Long contentId = payload.get("id") == null ? null : Long.valueOf(payload.get("id").toString());
 		Integer contentVersion = payload.get("contentVersion") == null
@@ -292,6 +341,7 @@ public class MeishijianshangController {
 	}
 
 	@RequestMapping("/auditLogs/{id}")
+	@RequireAdmin
 	public R auditLogs(@PathVariable("id") Long id){
 		return R.ok().put("data", contentReviewService.selectLogs(id));
 	}
@@ -301,6 +351,7 @@ public class MeishijianshangController {
      * 删除
      */
     @RequestMapping("/delete")
+    @RequireAdmin
     public R delete(@RequestBody Long[] ids){
         meishijianshangService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
@@ -310,8 +361,10 @@ public class MeishijianshangController {
      * 提醒接口
      */
 	@RequestMapping("/remind/{columnName}/{type}")
+	@RequireAdmin
 	public R remindCount(@PathVariable("columnName") String columnName, HttpServletRequest request, 
 						 @PathVariable("type") String type,@RequestParam Map<String, Object> map) {
+		SqlIdentifierGuard.requireSafeIdentifier(columnName, "提醒列名");
 		map.put("column", columnName);
 		map.put("type", type);
 		
@@ -353,35 +406,6 @@ public class MeishijianshangController {
 		return R.ok().put("count", count);
 	}
 	
-	/**
-     * 前端智能排序
-     */
-	@IgnoreAuth
-    @RequestMapping("/autoSort")
-    public R autoSort(@RequestParam Map<String, Object> params,MeishijianshangEntity meishijianshang, HttpServletRequest request,String pre){
-        EntityWrapper<MeishijianshangEntity> ew = new EntityWrapper<MeishijianshangEntity>();
-		ew.eq("audit_status", "APPROVED");
-        Map<String, Object> newMap = new HashMap<String, Object>();
-        Map<String, Object> param = new HashMap<String, Object>();
-		Iterator<Map.Entry<String, Object>> it = param.entrySet().iterator();
-		while (it.hasNext()) {
-			Map.Entry<String, Object> entry = it.next();
-			String key = entry.getKey();
-			String newKey = entry.getKey();
-			if (pre.endsWith(".")) {
-				newMap.put(pre + newKey, entry.getValue());
-			} else if (StringUtils.isEmpty(pre)) {
-				newMap.put(newKey, entry.getValue());
-			} else {
-				newMap.put(pre + "." + newKey, entry.getValue());
-			}
-		}
-		params.put("sort", "clicknum");
-        params.put("order", "desc");
-		PageUtils page = meishijianshangService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, meishijianshang), params), params));
-        return R.ok().put("data", page);
-    }
-
 	private String currentOperator(HttpServletRequest request) {
 		String tokenValue = request.getHeader("Token");
 		TokenEntity token = StringUtils.isNotBlank(tokenValue) ? tokenService.getTokenEntity(tokenValue) : null;

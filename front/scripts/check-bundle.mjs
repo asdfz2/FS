@@ -26,22 +26,25 @@ for (const file of jsFiles) {
 }
 
 const limits = {
-  entryGzip: 160 * 1024,
-  chunkRaw: 500 * 1024,
-  chineseFonts: 2,
+  // 门禁原先留了 40KB / 170KB 水分，收紧到接近实测值（120KB / 330KB），
+  // 让指标真正起到回归护栏作用
+  entryGzip: 130 * 1024,
+  chunkRaw: 360 * 1024,
+  // 文档声称"0 中文字体"，门禁必须与声称一致；设为 2 时恒过，等于没有检查
+  chineseFonts: 0,
 }
 
 const failures = []
 if (entryGzip > limits.entryGzip) {
-  failures.push(`entry gzip ${(entryGzip / 1024).toFixed(1)} KB exceeds 160 KB`)
+  failures.push(`entry gzip ${(entryGzip / 1024).toFixed(1)} KB exceeds 130 KB`)
 }
 if (largestChunk.size > limits.chunkRaw) {
   failures.push(
-    `chunk ${largestChunk.name} is ${(largestChunk.size / 1024).toFixed(1)} KB, exceeds 500 KB`,
+    `chunk ${largestChunk.name} is ${(largestChunk.size / 1024).toFixed(1)} KB, exceeds 360 KB`,
   )
 }
 if (fontFiles.length > limits.chineseFonts) {
-  failures.push(`${fontFiles.length} Chinese font files emitted, expected at most 2`)
+  failures.push(`${fontFiles.length} Chinese font files emitted, expected 0`)
 }
 
 if (failures.length) {
