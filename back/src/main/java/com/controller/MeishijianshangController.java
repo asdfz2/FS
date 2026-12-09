@@ -95,7 +95,12 @@ public class MeishijianshangController {
     public R list(@RequestParam Map<String, Object> params,MeishijianshangEntity meishijianshang, HttpServletRequest request){
         EntityWrapper<MeishijianshangEntity> ew = new EntityWrapper<MeishijianshangEntity>();
 		ew.eq("audit_status", "APPROVED");
-		PageUtils page = meishijianshangService.queryPage(params, MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, meishijianshang), params), params));
+		Wrapper<MeishijianshangEntity> wrapper = MPUtil.sort(MPUtil.between(MPUtil.likeOrEq(ew, meishijianshang), params), params);
+		// 默认排序：最新发布优先，同日记录按 id 倒序兜底；显式传 sort/sidx 时不覆盖
+		if (!params.containsKey("sort") && !params.containsKey("sidx")) {
+			wrapper.orderDesc(Arrays.asList("fabushijian", "id"));
+		}
+		PageUtils page = meishijianshangService.queryPage(params, wrapper);
         return R.ok().put("data", page);
     }
 

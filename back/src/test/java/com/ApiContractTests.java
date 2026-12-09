@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.util.Date;
 
 import com.baomidou.mybatisplus.mapper.EntityWrapper;
+import com.baomidou.mybatisplus.mapper.Wrapper;
 import com.entity.DiscussmeishijianshangEntity;
 import com.entity.MeishijianshangEntity;
 import com.entity.StoreupEntity;
@@ -99,6 +100,19 @@ class ApiContractTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.token").value("admin-token"));
+    }
+
+    @Test
+    void frontListDefaultsToNewestFirst() throws Exception {
+        mockMvc.perform(get("/meishijianshang/list").param("page", "1").param("limit", "9"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0));
+
+        ArgumentCaptor<Wrapper> captor = ArgumentCaptor.forClass(Wrapper.class);
+        verify(meishijianshangService).queryPage(any(java.util.Map.class), captor.capture());
+        String segment = captor.getValue().getSqlSegment();
+        org.junit.jupiter.api.Assertions.assertTrue(segment.contains("fabushijian DESC"), segment);
+        org.junit.jupiter.api.Assertions.assertTrue(segment.contains("id DESC"), segment);
     }
 
     @Test
