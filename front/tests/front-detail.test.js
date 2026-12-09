@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import FrontDetail from '@/views/FrontDetail.vue'
+import { authState } from '@/utils/authState'
 
 const http = vi.fn()
 
 function mountDetail() {
+  authState.token = 'user-token'
+  authState.adminName = '用户1'
   const message = {
     success: vi.fn(),
     warning: vi.fn(),

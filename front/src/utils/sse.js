@@ -1,6 +1,7 @@
 /**
- * 手写 SSE 客户端（零依赖）：fetch POST + ReadableStream，按 \n\n 分帧解析 `data:` 行。
- * 帧协议（由后端 AiSummaryController 产出）：
+ * 手写 SSE 客户端（零依赖）：fetch POST + ReadableStream，按空行分帧解析 `data:` 行。
+ * 分帧同时认 LF（\n\n）与 CRLF（\r\n\r\n）空行分隔；一帧内多行 data: 按 SSE 规范
+ * 以换行拼接后再解析。帧协议（由后端 AiSummaryController 产出）：
  *   - OpenAI 兼容的增量帧：data: {"choices":[{"delta":{"content":"片段"},"index":0},...}
  *   - 错误帧：data: {"error":"..."}
  *   - 结束帧：data: [DONE]
@@ -19,10 +20,11 @@ export function createSseParser() {
     push(text) {
       buffer += text
       const frames = []
-      let idx
-      while ((idx = buffer.indexOf('\n\n')) !== -1) {
-        frames.push(buffer.slice(0, idx))
-        buffer = buffer.slice(idx + 2)
+      const separator = /\r\n\r\n|\n\n/
+      let match
+      while ((match = separator.exec(buffer)) !== null) {
+        frames.push(buffer.slice(0, match.index))
+        buffer = buffer.slice(match.index + match[0].length)
       }
       return frames
     },
@@ -40,31 +42,34 @@ export function createSseParser() {
  * @returns {boolean} true = 继续；false = 流已结束或失败（调用方应停止读取）
  */
 export function dispatchSseFrame(frame, { onChunk, onDone, onError } = {}) {
-  const lines = String(frame).split('\n')
-  for (const rawLine of lines) {
+  // 一帧内可有多个 data: 行，按 SSE 规范以换行拼接为同一 payload 再解析
+  const payloads = []
+  for (const rawLine of String(frame).split(/\r?\n/)) {
     const line = rawLine.trim()
     if (!line.startsWith('data:')) continue
     const payload = line.slice('data:'.length).trim()
-    if (!payload) continue
-    if (payload === '[DONE]') {
-      onDone?.()
-      return false
-    }
-    let data
-    try {
-      data = JSON.parse(payload)
-    } catch {
-      onError?.('收到无法解析的数据帧')
-      return false
-    }
-    if (data && typeof data.error === 'string' && data.error) {
-      onError?.(data.error, data.code)
-      return false
-    }
-    const piece = data?.choices?.[0]?.delta?.content
-    if (typeof piece === 'string' && piece) {
-      onChunk?.(piece)
-    }
+    if (payload) payloads.push(payload)
+  }
+  if (!payloads.length) return true
+  const payload = payloads.join('\n')
+  if (payload === '[DONE]') {
+    onDone?.()
+    return false
+  }
+  let data
+  try {
+    data = JSON.parse(payload)
+  } catch {
+    onError?.('收到无法解析的数据帧')
+    return false
+  }
+  if (data && typeof data.error === 'string' && data.error) {
+    onError?.(data.error, data.code)
+    return false
+  }
+  const piece = data?.choices?.[0]?.delta?.content
+  if (typeof piece === 'string' && piece) {
+    onChunk?.(piece)
   }
   return true
 }

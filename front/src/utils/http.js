@@ -1,6 +1,6 @@
 import axios from 'axios'
 import router from '@/router/router-static'
-import storage from '@/utils/storage'
+import { authState, clearAuth } from '@/utils/authState'
 import { apiBase } from '@/utils/api-base'
 
 const http = axios.create({
@@ -13,7 +13,7 @@ const http = axios.create({
 })
 http.interceptors.request.use(
   (config) => {
-    const token = storage.get('Token')
+    const token = authState.token
     if (token) {
       config.headers['Token'] = token
     }
@@ -26,12 +26,8 @@ http.interceptors.request.use(
 http.interceptors.response.use(
   (response) => {
     if (response.data && response.data.code === 401) {
-      // 401 必须清干净所有身份态，否则 localStorage 里的 role 仍让路由守卫放行后台
-      storage.remove('Token')
-      storage.remove('role')
-      storage.remove('adminName')
-      storage.remove('sessionTable')
-      storage.remove('loginTable')
+      // 401 必须清干净所有身份态（响应式状态与持久化一起清），否则守卫仍会放行后台
+      clearAuth()
       try {
         const currentRoute = router.currentRoute
           ? router.currentRoute.value

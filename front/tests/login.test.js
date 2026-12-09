@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import Login from '@/views/login.vue'
+import { authState, clearAuth } from '@/utils/authState'
 
 const http = vi.fn()
 
@@ -36,6 +37,7 @@ function createWrapper() {
 describe('login flow', () => {
   beforeEach(() => {
     http.mockReset()
+    clearAuth()
   })
 
   it('stores the token and redirects after a successful admin login', async () => {
@@ -56,8 +58,8 @@ describe('login flow', () => {
         data: { username: 'admin', password: 'TestPass!2026' },
       }),
     )
-    expect(storage.get('Token')).toBe('admin-token')
-    expect(storage.get('role')).toBe('管理员')
+    expect(authState.token).toBe('admin-token')
+    expect(authState.role).toBe('管理员')
     expect(replace).toHaveBeenCalledWith({ path: '/index' })
   })
 
@@ -72,7 +74,7 @@ describe('login flow', () => {
 
     await wrapper.vm.login()
 
-    expect(storage.has('Token')).toBe(false)
+    expect(authState.token).toBe('')
     expect(replace).not.toHaveBeenCalled()
     expect(message.error).toHaveBeenCalledWith('账号或密码不正确')
   })

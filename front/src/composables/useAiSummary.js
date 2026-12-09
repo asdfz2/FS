@@ -1,6 +1,6 @@
 import { computed, ref, unref, watch } from 'vue'
 import http from '@/utils/http'
-import storage from '@/utils/storage'
+import { authState, isLoggedIn } from '@/utils/authState'
 import { apiBase } from '@/utils/api-base'
 import { streamSse } from '@/utils/sse'
 
@@ -33,11 +33,11 @@ export function useAiSummary(contentId) {
   })
   const errorMsg = ref('')
 
-  const isLoggedIn = computed(() => !!storage.get('Token'))
   const hasCache = computed(() => !!summaryMd.value)
   const contentIdValue = () => unref(contentId)
 
   let abortController = null
+  let loadAbort = null
   // 递增序号：切换内容 id 或在途 load 未返回时，旧响应不得覆盖新内容的状态
   let loadVersion = 0
 
@@ -81,11 +81,14 @@ export function useAiSummary(contentId) {
     const id = contentIdValue()
     if (id == null) return
     const version = ++loadVersion
+    if (loadAbort) loadAbort.abort()
+    const controller = new AbortController()
+    loadAbort = controller
     const isCurrent = () => version === loadVersion && id === contentIdValue()
     if (!silent) status.value = 'loading'
     errorMsg.value = ''
     try {
-      const { data } = await http.get(`/ai/summary/${id}`)
+      const { data } = await http.get(`/ai/summary/${id}`, { signal: controller.signal })
       if (!isCurrent()) return
       if (data && data.code === 0) {
         applyLoaded(data)
@@ -93,8 +96,8 @@ export function useAiSummary(contentId) {
         status.value = 'error'
         errorMsg.value = (data && data.msg) || '加载失败'
       }
-    } catch {
-      if (!isCurrent()) return
+    } catch (err) {
+      if (!isCurrent() || err?.name === 'AbortError') return
       status.value = 'error'
       errorMsg.value = '网络错误，请稍后再试'
     }
@@ -115,7 +118,7 @@ export function useAiSummary(contentId) {
     let accumulated = ''
     const base = apiBase ? `${apiBase}/api` : '/api'
     streamSse(`${base}/ai/summary/${id}/generate`, {
-      headers: { Token: storage.get('Token'), Accept: 'text/event-stream' },
+      headers: { Token: authState.token, Accept: 'text/event-stream' },
       signal: abortController.signal,
       onChunk(piece) {
         accumulated += piece
@@ -139,15 +142,20 @@ export function useAiSummary(contentId) {
         abortController = null
         if (id !== contentIdValue()) return
         errorMsg.value = msg || 'AI 共识暂时不可用'
-        status.value = code === 429 || /429|额度|频繁/.test(String(msg || '')) ? 'limited' : 'error'
+        // 限流只认后端错误码 429（SSE 错误帧与 R.error 均已透传 code），不再靠文案猜测
+        status.value = code === 429 ? 'limited' : 'error'
         // 生成失败时保留旧缓存展示（不清空 summaryMd）
       },
     })
   }
 
   function cancel() {
-    // 让所有在途 load 的响应失效
+    // 让所有在途 load 的响应失效并真正取消请求
     loadVersion += 1
+    if (loadAbort) {
+      loadAbort.abort()
+      loadAbort = null
+    }
     if (abortController) {
       abortController.abort()
       abortController = null

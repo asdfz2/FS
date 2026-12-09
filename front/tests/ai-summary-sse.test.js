@@ -25,6 +25,12 @@ describe('createSseParser', () => {
     expect(frames).toHaveLength(2)
   })
 
+  it('splits frames on CRLF blank lines as well as LF', () => {
+    const parser = createSseParser()
+    const frames = parser.push(`${contentFrame('一')}\r\n\r\n${contentFrame('二')}\r\n\r\n`)
+    expect(frames).toHaveLength(2)
+  })
+
   it('flush returns the trailing buffer and resets', () => {
     const parser = createSseParser()
     parser.push('data: [DONE]')
@@ -54,6 +60,15 @@ describe('dispatchSseFrame', () => {
     const keep = dispatchSseFrame(frame, { onError })
     expect(keep).toBe(false)
     expect(onError).toHaveBeenCalledWith('今日 AI 额度已用完，请明天再来', 429)
+  })
+
+  it('joins multiple data: lines in one frame before parsing (SSE spec)', () => {
+    const onChunk = vi.fn()
+    // JSON 被拆成两行 data:，按规范拼接后应能解析出同一片段
+    const frame = 'data: {"choices":[{"delta":{"content":\ndata: "跨行"},"index":0}]}'
+    const keep = dispatchSseFrame(frame, { onChunk })
+    expect(keep).toBe(true)
+    expect(onChunk).toHaveBeenCalledWith('跨行')
   })
 
   it('fails on malformed JSON instead of swallowing it', () => {

@@ -3,6 +3,7 @@ import { resolveUploadUrl } from '@/utils/utils'
 import { sanitizeHtml } from '@/utils/sanitize'
 import { formatRelative } from '@/utils/formatRelative'
 import { c } from '@/utils/copy'
+import { authState, isLoggedIn } from '@/utils/authState'
 
 /**
  * 美食详情页的加载、收藏、点赞、评论、好友交互。
@@ -19,7 +20,8 @@ export function useFoodDetail() {
   const detailData = ref({})
   const pageLoading = ref(true)
   const loadError = ref(false)
-  const isLogin = ref(false)
+  // 登录态走全局响应式单例，不再在 onMounted 里一次性读 localStorage
+  const isLogin = isLoggedIn
   const isThumb = ref(false)
   const isCrazy = ref(false)
   const isCollected = ref(false)
@@ -43,8 +45,7 @@ export function useFoodDetail() {
   const toastLogin = computed(() => c('toast.loginToAct'))
   const isOwnPost = computed(() =>
     Boolean(
-      detailData.value.yonghuming &&
-      detailData.value.yonghuming === dep('$storage').get('adminName'),
+      detailData.value.yonghuming && detailData.value.yonghuming === authState.adminName,
     ),
   )
 
@@ -315,7 +316,7 @@ export function useFoodDetail() {
   }
 
   onMounted(() => {
-    isLogin.value = !!dep('$storage').get('Token')
+    // isLogin 已是响应式登录态，无需在此赋值
     if (dep('$route').query.id) {
       getDetail().then(() => {
         if (isLogin.value) {

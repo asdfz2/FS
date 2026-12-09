@@ -10,7 +10,7 @@ vi.mock('@/utils/storage', () => ({
 
 import http from '@/utils/http'
 import { streamSse } from '@/utils/sse'
-import storage from '@/utils/storage'
+import { authState } from '@/utils/authState'
 import { useAiSummary } from '@/composables/useAiSummary'
 
 const noCache = (currentCommentCount, minComments = 3) => ({
@@ -49,7 +49,7 @@ describe('useAiSummary', () => {
   beforeEach(() => {
     contentId = ref('22')
     vi.clearAllMocks()
-    storage.get.mockImplementation((key) => (key === 'Token' ? 'user-token' : ''))
+    authState.token = 'user-token'
     streamSse.mockImplementation(successStream)
   })
 
@@ -133,7 +133,7 @@ describe('useAiSummary', () => {
   })
 
   it('refuses to generate anonymously', async () => {
-    storage.get.mockImplementation((key) => (key === 'Token' ? '' : ''))
+    authState.token = ''
     http.get.mockResolvedValue(cached())
     const summary = useAiSummary(contentId)
     await summary.load()
