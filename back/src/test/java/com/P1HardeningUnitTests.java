@@ -26,6 +26,7 @@ import com.exception.GlobalExceptionHandler;
 import com.service.MeishijianshangService;
 import com.service.MeishijianshangVoteService;
 import com.service.StoreupService;
+import com.utils.LoginGuard;
 import com.utils.MPUtil;
 import com.utils.Query;
 import com.utils.R;
@@ -145,6 +146,21 @@ class P1HardeningUnitTests {
         R result = new GlobalExceptionHandler().handleEIException(new EIException("参数不合法", 400));
         assertEquals(400, result.get("code"));
         assertEquals("参数不合法", result.get("msg"));
+    }
+
+    @Test
+    void loginGuardLocksAfterFiveFailures() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRemoteAddr("203.0.113.7");
+        String name = "lockout-probe-" + System.nanoTime();
+        for (int i = 0; i < 4; i++) {
+            LoginGuard.recordFailure(name, request);
+        }
+        assertFalse(LoginGuard.isLocked(name, request));
+        LoginGuard.recordFailure(name, request);
+        assertTrue(LoginGuard.isLocked(name, request));
+        LoginGuard.recordSuccess(name, request);
+        assertFalse(LoginGuard.isLocked(name, request));
     }
 
     @Test

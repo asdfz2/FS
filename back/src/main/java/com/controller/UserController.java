@@ -28,6 +28,7 @@ import com.entity.UserEntity;
 import com.service.TokenService;
 import com.service.UserService;
 import com.utils.CommonUtil;
+import com.utils.LoginGuard;
 import com.utils.MPUtil;
 import com.utils.PageUtils;
 import com.utils.R;
@@ -58,11 +59,16 @@ public class UserController{
 			// 凭据只走请求体，禁止再走 URL query（会进浏览器历史与服务端日志）
 			String username = body == null ? null : (body.get("username") == null ? null : body.get("username").toString());
 			String password = body == null ? null : (body.get("password") == null ? null : body.get("password").toString());
+			if (LoginGuard.isLocked(username, request)) {
+				return R.error(429, "登录失败次数过多，请15分钟后再试");
+			}
 			UserEntity user = username == null ? null
 					: userService.selectOne(new EntityWrapper<UserEntity>().eq("username", username));
 			if(user==null || password==null || !ENCODER.matches(password, user.getPassword())) {
+				LoginGuard.recordFailure(username, request);
 				return R.error("账号或密码不正确");
 			}
+			LoginGuard.recordSuccess(username, request);
 			String token = tokenService.generateToken(user.getId(),username, "users", user.getRole());
 			return R.ok().put("token", token).put("role", user.getRole());
 		}
