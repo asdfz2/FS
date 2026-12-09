@@ -11,6 +11,7 @@
             class="search-input"
             type="text"
             :placeholder="searchPlaceholder"
+            aria-label="搜索美食"
             clearable
             @keyup.enter="search"
           />
@@ -30,7 +31,9 @@
           type="button"
           :aria-pressed="!searchForm.meishileibie"
           @click="selectCategory('')"
-        >全部</button>
+        >
+          全部
+        </button>
         <button
           v-for="cat in categories"
           :key="cat"
@@ -39,7 +42,9 @@
           type="button"
           :aria-pressed="searchForm.meishileibie === cat"
           @click="selectCategory(cat)"
-        >{{ cat }}</button>
+        >
+          {{ cat }}
+        </button>
       </template>
 
       <div class="view-toggle" role="tablist" aria-label="视图切换">
@@ -50,7 +55,9 @@
           :aria-pressed="view === 'grid'"
           @click="setView('grid')"
           aria-label="网格"
-        ><ui-icon name="layout_grid" :size="14" /></button>
+        >
+          <ui-icon name="layout_grid" :size="14" />
+        </button>
         <button
           class="toggle-btn"
           :class="{ 'is-active': view === 'list' }"
@@ -58,7 +65,9 @@
           :aria-pressed="view === 'list'"
           @click="setView('list')"
           aria-label="列表"
-        ><ui-icon name="layout_list" :size="14" /></button>
+        >
+          <ui-icon name="layout_list" :size="14" />
+        </button>
       </div>
     </div>
 
@@ -107,9 +116,23 @@ defineProps({
 const route = useRoute()
 const router = useRouter()
 const {
-  dataList, loading, loadError, page, limit, total, view,
-  searchForm, categories,
-  start, reload, search, submitSearch, selectCategory, changePage, setView, rememberScroll,
+  dataList,
+  loading,
+  loadError,
+  page,
+  limit,
+  total,
+  view,
+  searchForm,
+  categories,
+  start,
+  reload,
+  search,
+  submitSearch,
+  selectCategory,
+  changePage,
+  setView,
+  rememberScroll,
 } = useFoodListRoute({ limit: 9, withCategories: true })
 
 function goDetail(id) {
@@ -120,7 +143,9 @@ function goDetail(id) {
   })
 }
 
-onMounted(() => { start() })
+onMounted(() => {
+  start()
+})
 </script>
 
 <style lang="scss" scoped>
@@ -132,7 +157,10 @@ onMounted(() => { start() })
   border-bottom: 1px solid var(--ink);
   padding: 6px 0;
 }
-.search-icon { color: var(--ink-soft); display: inline-flex; }
+.search-icon {
+  color: var(--ink-soft);
+  display: inline-flex;
+}
 .search-input {
   flex: 1;
   border: 0;
@@ -142,7 +170,9 @@ onMounted(() => { start() })
   color: var(--ink);
   padding: 8px 12px;
   outline: 0;
-  &::placeholder { color: var(--ink-mute); }
+  &::placeholder {
+    color: var(--ink-mute);
+  }
 }
 .search-btn {
   display: inline-flex;
@@ -155,10 +185,12 @@ onMounted(() => { start() })
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  &:hover { color: var(--accent); }
+  &:hover {
+    color: var(--accent);
+  }
 }
 .chip-row {
   display: flex;
@@ -176,10 +208,16 @@ onMounted(() => { start() })
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 500;
-  letter-spacing: .06em;
+  letter-spacing: 0.06em;
   cursor: pointer;
-  transition: color .15s ease, border-color .15s ease, background-color .15s ease;
-  &:hover { color: var(--ink); border-color: var(--ink-mute); }
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+  &:hover {
+    color: var(--ink);
+    border-color: var(--ink-mute);
+  }
   &.is-active {
     color: #fff;
     background: var(--ink);
@@ -194,15 +232,25 @@ onMounted(() => { start() })
   overflow: hidden;
 }
 .toggle-btn {
-  width: 32px; height: 32px;
-  display: flex; align-items: center; justify-content: center;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border: 0;
   background: transparent;
   color: var(--ink-mute);
   cursor: pointer;
-  & + .toggle-btn { border-left: 1px solid var(--rule); }
-  &.is-active { color: var(--ink); background: var(--paper-2); }
-  &:hover:not(.is-active) { color: var(--ink); }
+  & + .toggle-btn {
+    border-left: 1px solid var(--rule);
+  }
+  &.is-active {
+    color: var(--ink);
+    background: var(--paper-2);
+  }
+  &:hover:not(.is-active) {
+    color: var(--ink);
+  }
 }
 .pagination {
   display: flex;

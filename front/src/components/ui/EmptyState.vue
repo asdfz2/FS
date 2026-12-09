@@ -15,8 +15,8 @@ export default {
   props: {
     eyebrow: { type: String, default: '' },
     title: { type: String, required: true },
-    message: { type: String, default: '' }
-  }
+    message: { type: String, default: '' },
+  },
 }
 </script>
 
@@ -34,7 +34,7 @@ export default {
     font-family: var(--font-display);
     font-size: 11px;
     font-weight: 600;
-    letter-spacing: .18em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--accent);
   }
@@ -44,9 +44,17 @@ export default {
     font-family: var(--font-display);
     font-size: 26px;
     font-weight: 600;
-    letter-spacing: -.01em;
+    letter-spacing: -0.01em;
   }
-  .message { margin: 0; max-width: 36ch; color: var(--ink-soft); font-size: 15px; line-height: 1.6; }
-  .action { margin-top: 22px; }
+  .message {
+    margin: 0;
+    max-width: 36ch;
+    color: var(--ink-soft);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .action {
+    margin-top: 22px;
+  }
 }
 </style>

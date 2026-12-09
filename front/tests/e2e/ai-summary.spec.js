@@ -27,15 +27,25 @@ const food = {
 }
 
 const comments = [
-  { id: 61, nickname: '林晚秋', content: '鱼片厚度很实在，入口冰凉鲜甜。', addtime: '2026-11-01 12:30:00' },
-  { id: 1380000000196, nickname: '周砚礼', content: '刺身新鲜，价格算合理。', addtime: '2026-11-02 19:00:00' },
+  {
+    id: 61,
+    nickname: '林晚秋',
+    content: '鱼片厚度很实在，入口冰凉鲜甜。',
+    addtime: '2026-11-01 12:30:00',
+  },
+  {
+    id: 1380000000196,
+    nickname: '周砚礼',
+    content: '刺身新鲜，价格算合理。',
+    addtime: '2026-11-02 19:00:00',
+  },
 ]
 
 function sseBody(pieces) {
   return (
     pieces
       .map(
-        piece =>
+        (piece) =>
           `data: ${JSON.stringify({ choices: [{ delta: { content: piece }, index: 0 }] })}\n\n`,
       )
       .join('') + 'data: [DONE]\n\n'
@@ -43,7 +53,7 @@ function sseBody(pieces) {
 }
 
 async function mockDetailApi(page, { getSummary, onGenerate } = {}) {
-  await page.route('**/api/**', async route => {
+  await page.route('**/api/**', async (route) => {
     const url = new URL(route.request().url())
     const path = url.pathname
 
@@ -74,7 +84,8 @@ async function mockDetailApi(page, { getSummary, onGenerate } = {}) {
 const cachedBody = (overrides = {}) => ({
   code: 0,
   data: {
-    summaryText: '**综合评价**：刺身很新鲜，值得一试。\n\n**优点**：肉质厚实。\n\n**缺点**：周末人多。\n\n**适合谁**：喜欢日料的朋友。\n\n（由 AI 生成，仅供参考）',
+    summaryText:
+      '**综合评价**：刺身很新鲜，值得一试。\n\n**优点**：肉质厚实。\n\n**缺点**：周末人多。\n\n**适合谁**：喜欢日料的朋友。\n\n（由 AI 生成，仅供参考）',
     commentCount: 4,
     currentCommentCount: 4,
     stale: false,
@@ -110,14 +121,18 @@ test('streams generation and renders markdown result', async ({ page }) => {
     localStorage.setItem('adminName', JSON.stringify('用户1'))
   })
   let generated = false
-  const newMd = '**综合评价**：现切现卖，鲜度不错。\n\n**优点**：芥末足够新鲜。\n\n**缺点**：价格偏高。\n\n**适合谁**：约会与饭后小聚。\n\n（由 AI 生成，仅供参考）'
+  const newMd =
+    '**综合评价**：现切现卖，鲜度不错。\n\n**优点**：芥末足够新鲜。\n\n**缺点**：价格偏高。\n\n**适合谁**：约会与饭后小聚。\n\n（由 AI 生成，仅供参考）'
   await mockDetailApi(page, {
     getSummary: () => (generated ? cachedBody({ summaryText: newMd }) : noCacheBody),
     onGenerate: async () => {
       generated = true
       return {
         contentType: 'text/event-stream',
-        body: sseBody(['**综合评价**：现切现卖，鲜度不错。\n\n', '**优点**：芥末足够新鲜。\n\n**缺点**：价格偏高。\n\n**适合谁**：约会与饭后小聚。\n\n（由 AI 生成，仅供参考）']),
+        body: sseBody([
+          '**综合评价**：现切现卖，鲜度不错。\n\n',
+          '**优点**：芥末足够新鲜。\n\n**缺点**：价格偏高。\n\n**适合谁**：约会与饭后小聚。\n\n（由 AI 生成，仅供参考）',
+        ]),
       }
     },
   })

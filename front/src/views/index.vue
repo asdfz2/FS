@@ -14,7 +14,7 @@ import IndexHeader from '@/components/index/IndexHeader'
 import IndexMain from '@/components/index/IndexMain'
 
 export default {
-  components: { IndexAside, IndexHeader, IndexMain }
+  components: { IndexAside, IndexHeader, IndexMain },
 }
 </script>
 

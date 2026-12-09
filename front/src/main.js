@@ -4,12 +4,7 @@ import App from '@/App.vue'
 // 标题字体自托管；中文正文使用系统字体，避免首屏下载完整中文字体包
 import '@fontsource/fraunces/400.css'
 import '@fontsource/fraunces/600.css'
-import {
-  ElLoadingDirective,
-  ElMessage,
-  ElMessageBox,
-  ElNotification
-} from 'element-plus'
+import { ElLoadingDirective, ElMessage, ElMessageBox, ElNotification } from 'element-plus'
 import 'element-plus/es/components/message/style/css'
 import 'element-plus/es/components/message-box/style/css'
 import 'element-plus/es/components/notification/style/css'
@@ -32,9 +27,9 @@ import base from '@/utils/base'
 // 工具类
 import { isAuth } from '@/utils/utils'
 // storage 封装
-import storage from "@/utils/storage"
+import storage from '@/utils/storage'
 // 上传组件
-import FileUpload from "@/components/common/FileUpload"
+import FileUpload from '@/components/common/FileUpload'
 // 数据校验工具类
 import * as validate from '@/utils/validate.js'
 const app = createApp(App)

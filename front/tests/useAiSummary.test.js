@@ -16,7 +16,12 @@ import { useAiSummary } from '@/composables/useAiSummary'
 const noCache = (currentCommentCount, minComments = 3) => ({
   data: { code: 0, data: null, minComments, commentCount: currentCommentCount },
 })
-const cached = ({ commentCount = 4, currentCommentCount = 4, stale = false, md = '**共识**' } = {}) => ({
+const cached = ({
+  commentCount = 4,
+  currentCommentCount = 4,
+  stale = false,
+  md = '**共识**',
+} = {}) => ({
   data: {
     code: 0,
     data: {
@@ -44,7 +49,7 @@ describe('useAiSummary', () => {
   beforeEach(() => {
     contentId = ref('22')
     vi.clearAllMocks()
-    storage.get.mockImplementation(key => (key === 'Token' ? 'user-token' : ''))
+    storage.get.mockImplementation((key) => (key === 'Token' ? 'user-token' : ''))
     streamSse.mockImplementation(successStream)
   })
 
@@ -81,9 +86,7 @@ describe('useAiSummary', () => {
   })
 
   it('accumulates streamed chunks into done state', async () => {
-    http.get
-      .mockResolvedValueOnce(cached())
-      .mockResolvedValue(cached({ md: '完整摘要' }))
+    http.get.mockResolvedValueOnce(cached()).mockResolvedValue(cached({ md: '完整摘要' }))
     const summary = useAiSummary(contentId)
     await summary.load()
     summary.generate()
@@ -130,7 +133,7 @@ describe('useAiSummary', () => {
   })
 
   it('refuses to generate anonymously', async () => {
-    storage.get.mockImplementation(key => (key === 'Token' ? '' : ''))
+    storage.get.mockImplementation((key) => (key === 'Token' ? '' : ''))
     http.get.mockResolvedValue(cached())
     const summary = useAiSummary(contentId)
     await summary.load()

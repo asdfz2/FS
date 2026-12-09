@@ -1,10 +1,6 @@
 <template>
   <div class="list-page">
-    <PageHead
-      :eyebrow="eyebrow"
-      :title="title"
-      :lead="lead"
-    >
+    <PageHead :eyebrow="eyebrow" :title="title" :lead="lead">
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>
@@ -30,9 +26,9 @@ export default {
   components: { PageHead },
   props: {
     eyebrow: { type: String, default: 'LIST' },
-    title:   { type: String, required: true },
-    lead:    { type: String, default: '' }
-  }
+    title: { type: String, required: true },
+    lead: { type: String, default: '' },
+  },
 }
 </script>
 
@@ -67,7 +63,13 @@ export default {
 }
 
 /* 内部 el-table / el-form 气质统一 */
-:deep(.el-table) { background: transparent; }
-:deep(.el-table .el-table__row) { transition: background-color .15s ease; }
-:deep(.el-button + .el-button) { margin-left: 6px; }
+:deep(.el-table) {
+  background: transparent;
+}
+:deep(.el-table .el-table__row) {
+  transition: background-color 0.15s ease;
+}
+:deep(.el-button + .el-button) {
+  margin-left: 6px;
+}
 </style>

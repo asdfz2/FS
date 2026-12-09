@@ -6,27 +6,27 @@ const T = {
   'empty.foodList': {
     eyebrow: '目前还没有',
     title: '这里还很安静',
-    message: '还没有人分享 — 或许你愿意第一个记录这家店的味道？'
+    message: '还没有人分享 — 或许你愿意第一个记录这家店的味道？',
   },
   'empty.friends': {
     eyebrow: '好友',
     title: '你的吃货圈还很空',
-    message: '去美食详情页点 "加入吃货圈"，认识同好。'
+    message: '去美食详情页点 "加入吃货圈"，认识同好。',
   },
   'empty.storeup': {
     eyebrow: '收藏',
     title: '还没有收藏',
-    message: '看到喜欢的店就收下，下次再回来。'
+    message: '看到喜欢的店就收下，下次再回来。',
   },
   'empty.search': {
     eyebrow: '搜索',
     title: '没找到相关记录',
-    message: '换一个关键词，或者浏览全部美食分享。'
+    message: '换一个关键词，或者浏览全部美食分享。',
   },
   'empty.comments': {
     eyebrow: '评论区',
     title: '还没有评论',
-    message: '来聊两句 — 一句话也是分享。'
+    message: '来聊两句 — 一句话也是分享。',
   },
 
   // 错误状态
@@ -103,7 +103,7 @@ const T = {
   'misc.total': '共 {n} 条',
   'misc.todayPick': '今日甄选',
   'misc.thisMonth': '本月新店',
-  'misc.totalShares': '累计分享'
+  'misc.totalShares': '累计分享',
 }
 
 function interpolate(str, vars) {
@@ -118,7 +118,7 @@ export function c(key, vars) {
   return {
     eyebrow: v.eyebrow || '',
     title: interpolate(v.title || '', vars),
-    message: interpolate(v.message || '', vars)
+    message: interpolate(v.message || '', vars),
   }
 }
 

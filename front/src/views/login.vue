@@ -11,7 +11,7 @@
             <span class="dot" aria-hidden="true"></span>
             WELCOME BACK
           </p>
-          <h1>回来继续<br>吃顿好的。</h1>
+          <h1>回来继续<br />吃顿好的。</h1>
           <p class="lead">收藏喜欢的店铺，评论真实体验，和同学交换好味道。</p>
         </div>
         <p class="caption">{{ caption }}</p>
@@ -34,8 +34,14 @@
 
         <el-form label-position="top" @submit.prevent="login">
           <el-form-item :label="fieldUser">
-            <el-input v-model="rulesForm.username" autocomplete="username" placeholder="请输入用户名">
-              <template #prefix><el-icon><User /></el-icon></template>
+            <el-input
+              v-model="rulesForm.username"
+              autocomplete="username"
+              placeholder="请输入用户名"
+            >
+              <template #prefix
+                ><el-icon><User /></el-icon
+              ></template>
             </el-input>
           </el-form-item>
 
@@ -48,7 +54,9 @@
               placeholder="请输入密码"
               @keyup.enter="login"
             >
-              <template #prefix><el-icon><Lock /></el-icon></template>
+              <template #prefix
+                ><el-icon><Lock /></el-icon
+              ></template>
             </el-input>
           </el-form-item>
 
@@ -80,25 +88,34 @@ export default {
   data() {
     return {
       submitting: false,
-      rulesForm: { username: '', password: '', role: '' }
+      rulesForm: { username: '', password: '', role: '' },
     }
   },
   computed: {
     loginRoles() {
-      return menu.list()
-        .filter(item => item.hasBackLogin === '是' || item.hasFrontLogin === '是')
+      return menu
+        .list()
+        .filter((item) => item.hasBackLogin === '是' || item.hasFrontLogin === '是')
         .sort((a, b) => (a.roleName === '用户' ? -1 : 0) - (b.roleName === '用户' ? -1 : 0))
     },
-    fieldUser() { return c('field.username') },
-    fieldPwd()  { return c('field.password') },
-    fieldRole() { return c('field.role') },
+    fieldUser() {
+      return c('field.username')
+    },
+    fieldPwd() {
+      return c('field.password')
+    },
+    fieldRole() {
+      return c('field.role')
+    },
     brandStyle() {
       // 杂志感左栏背景：暖橙红渐变 + 噪点纹理（CSS 模拟），不依赖外网图
       return {
-        background: 'linear-gradient(155deg, #1b1612 0%, #2a1f18 60%, #d6502c 130%)'
+        background: 'linear-gradient(155deg, #1b1612 0%, #2a1f18 60%, #d6502c 130%)',
       }
     },
-    caption() { return '从校门口的烟火气，到宿舍楼下的甜品店。' }
+    caption() {
+      return '从校门口的烟火气，到宿舍楼下的甜品店。'
+    },
   },
   mounted() {
     this.rulesForm.role = this.loginRoles[0]?.roleName || ''
@@ -113,7 +130,7 @@ export default {
       if (!this.rulesForm.password) return this.$message.warning('请输入密码')
       if (!this.rulesForm.role) return this.$message.warning('请选择身份')
 
-      const role = this.loginRoles.find(item => item.roleName === this.rulesForm.role)
+      const role = this.loginRoles.find((item) => item.roleName === this.rulesForm.role)
       if (!role) return this.$message.error('登录身份不存在')
 
       this.submitting = true
@@ -121,7 +138,7 @@ export default {
         const { data } = await this.$http({
           url: `${role.tableName}/login`,
           method: 'post',
-          data: { username: this.rulesForm.username, password: this.rulesForm.password }
+          data: { username: this.rulesForm.username, password: this.rulesForm.password },
         })
         if (!data || data.code !== 0) {
           this.$message.error(data ? data.msg : '登录失败')
@@ -148,8 +165,8 @@ export default {
       } finally {
         this.submitting = false
       }
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -168,14 +185,15 @@ export default {
   overflow: hidden;
 }
 .brand-overlay {
-  position: absolute; inset: 0;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(28px, 5vw, 64px);
   background-image:
-    radial-gradient(900px 600px at 110% 100%, rgba(214, 80, 44, .55), transparent 60%),
-    radial-gradient(600px 400px at -10% -10%, rgba(214, 80, 44, .25), transparent 60%);
+    radial-gradient(900px 600px at 110% 100%, rgba(214, 80, 44, 0.55), transparent 60%),
+    radial-gradient(600px 400px at -10% -10%, rgba(214, 80, 44, 0.25), transparent 60%);
 }
 .brand {
   display: inline-flex;
@@ -189,23 +207,37 @@ export default {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 30px;
-  letter-spacing: -.02em;
-  .dot { color: var(--accent); }
+  letter-spacing: -0.02em;
+  .dot {
+    color: var(--accent);
+  }
 }
-.brand-name { color: rgba(251, 247, 240, .55); font-size: 13px; }
+.brand-name {
+  color: rgba(251, 247, 240, 0.55);
+  font-size: 13px;
+}
 
 .brand-text {
   margin-top: auto;
   padding: 32px 0 24px;
   z-index: 1;
   .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 0 20px;
     font-family: var(--font-display);
-    font-size: 11px; font-weight: 600;
-    letter-spacing: .2em; text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--accent);
-    .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
   }
   h1 {
     margin: 0 0 18px;
@@ -214,19 +246,20 @@ export default {
     font-weight: 600;
     font-size: clamp(36px, 5.4vw, 60px);
     line-height: 1.05;
-    letter-spacing: -.02em;
-    font-variation-settings: "opsz" 144;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 144;
   }
   .lead {
     max-width: 38ch;
     margin: 0;
-    color: rgba(251, 247, 240, .72);
-    font-size: 16px; line-height: 1.6;
+    color: rgba(251, 247, 240, 0.72);
+    font-size: 16px;
+    line-height: 1.6;
   }
 }
 .caption {
   margin: 0;
-  color: rgba(251, 247, 240, .45);
+  color: rgba(251, 247, 240, 0.45);
   font-family: var(--font-display);
   font-style: italic;
   font-size: 13px;
@@ -245,15 +278,28 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  header { display: flex; flex-direction: column; gap: 4px; }
+  header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
   .eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
     margin: 0 0 8px;
     font-family: var(--font-display);
-    font-size: 11px; font-weight: 600;
-    letter-spacing: .2em; text-transform: uppercase;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
     color: var(--accent);
-    .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
   }
   h2 {
     margin: 0;
@@ -261,25 +307,38 @@ export default {
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 32px;
-    letter-spacing: -.01em;
+    letter-spacing: -0.01em;
   }
-  .sub { margin: 6px 0 0; color: var(--ink-soft); font-size: 14px; }
+  .sub {
+    margin: 6px 0 0;
+    color: var(--ink-soft);
+    font-size: 14px;
+  }
   .link-btn {
     padding: 0;
-    background: transparent; border: 0;
+    background: transparent;
+    border: 0;
     color: var(--accent);
     font-family: var(--font-display);
-    font-size: 13px; font-weight: 600;
+    font-size: 13px;
+    font-weight: 600;
     border-bottom: 1px solid var(--accent);
     cursor: pointer;
-    &:hover { color: var(--accent-2); border-bottom-color: var(--accent-2); }
+    &:hover {
+      color: var(--accent-2);
+      border-bottom-color: var(--accent-2);
+    }
   }
 }
 
-.role-group { width: 100%; }
+.role-group {
+  width: 100%;
+}
 
 .btn-primary {
-  display: inline-flex; align-items: center; justify-content: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
   width: 100%;
   margin-top: 8px;
@@ -289,25 +348,51 @@ export default {
   border: 0;
   border-radius: var(--r-1);
   font-family: var(--font-display);
-  font-size: 14px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   cursor: pointer;
-  transition: background-color .15s ease, transform .12s ease;
-  &:hover { background: #2a2520; }
-  &:active { transform: translateY(1px); }
-  &:disabled { opacity: .55; cursor: not-allowed; }
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+  &:hover {
+    background: #2a2520;
+  }
+  &:active {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
   .arrow {
     font-size: 16px;
-    transition: transform .15s ease;
+    transition: transform 0.15s ease;
   }
-  &:hover:not(:disabled) .arrow { transform: translateX(3px); }
+  &:hover:not(:disabled) .arrow {
+    transform: translateX(3px);
+  }
 }
 
 @media (max-width: 860px) {
-  .login-page { grid-template-columns: minmax(0, 1fr); }
-  .brand-panel { min-height: 220px; }
-  .brand-overlay { padding: 28px 24px; }
-  .brand-text { padding: 16px 0 8px; h1 { font-size: 30px; } }
-  .form-panel { padding: 32px 20px 56px; }
+  .login-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .brand-panel {
+    min-height: 220px;
+  }
+  .brand-overlay {
+    padding: 28px 24px;
+  }
+  .brand-text {
+    padding: 16px 0 8px;
+    h1 {
+      font-size: 30px;
+    }
+  }
+  .form-panel {
+    padding: 32px 20px 56px;
+  }
 }
 </style>

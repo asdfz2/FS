@@ -49,6 +49,7 @@
           <el-image
             class="detail-image"
             :src="firstImage"
+            :alt="detailData.meishimingcheng || '美食图片'"
             fit="cover"
             :preview-src-list="[firstImage]"
             preview-teleported
@@ -87,6 +88,7 @@
               class="round-btn"
               :class="{ 'is-active': isThumb }"
               :disabled="actionLoading || !isLogin"
+              :aria-pressed="isThumb"
               @click="thumbUp"
               aria-label="点赞"
             >
@@ -97,6 +99,7 @@
               class="round-btn"
               :class="{ 'is-active-d': isCrazy }"
               :disabled="actionLoading || !isLogin"
+              :aria-pressed="isCrazy"
               @click="crazy"
               aria-label="踩"
             >
@@ -161,6 +164,7 @@
             :rows="3"
             maxlength="300"
             placeholder="说说你的用餐体验..."
+            aria-label="发表评论"
           ></textarea>
           <div class="editor-actions">
             <span class="char-count">{{ commentContent.length }} / 300</span>
@@ -172,6 +176,11 @@
         <div v-else class="comment-locked">
           <span>{{ toastLogin }}</span>
           <button class="link-btn" @click="goLogin">立即登录</button>
+        </div>
+
+        <div v-if="commentLoadError" class="comment-locked">
+          <span>评论加载失败。</span>
+          <button class="link-btn" type="button" @click="getComment">重试</button>
         </div>
 
         <ul v-if="commentList.length" class="comment-list">

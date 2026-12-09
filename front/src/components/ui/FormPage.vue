@@ -1,10 +1,6 @@
 <template>
   <div class="form-page">
-    <PageHead
-      :eyebrow="eyebrow"
-      :title="title"
-      :lead="lead"
-    >
+    <PageHead :eyebrow="eyebrow" :title="title" :lead="lead">
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>
@@ -30,18 +26,20 @@ import PageHead from '@/components/ui/PageHead.vue'
 export default {
   components: { PageHead },
   props: {
-    eyebrow:    { type: String, default: 'FORM' },
-    title:      { type: String, required: true },
-    lead:       { type: String, default: '' },
+    eyebrow: { type: String, default: 'FORM' },
+    title: { type: String, required: true },
+    lead: { type: String, default: '' },
     submitText: { type: String, default: '保存' },
     cancelText: { type: String, default: '取消' },
     submitting: { type: Boolean, default: false },
-    hideDefaultActions: { type: Boolean, default: false }
+    hideDefaultActions: { type: Boolean, default: false },
   },
   emits: ['submit', 'cancel'],
   methods: {
-    onCancel() { this.$emit('cancel') }
-  }
+    onCancel() {
+      this.$emit('cancel')
+    },
+  },
 }
 </script>
 
@@ -77,10 +75,12 @@ export default {
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  &:hover { color: var(--ink); }
+  &:hover {
+    color: var(--ink);
+  }
 }
 .btn-primary {
   padding: 10px 22px;
@@ -91,12 +91,21 @@ export default {
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color .15s ease, transform .12s ease;
-  &:hover { background: var(--accent-2); }
-  &:active { transform: translateY(1px); }
-  &:disabled { opacity: .6; cursor: not-allowed; }
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+  &:hover {
+    background: var(--accent-2);
+  }
+  &:active {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 }
 </style>

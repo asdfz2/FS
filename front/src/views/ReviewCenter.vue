@@ -14,7 +14,7 @@
     <div class="summary-grid">
       <article v-for="item in summaryCards" :key="item.value" class="summary-card">
         <span>{{ item.label }}</span>
-        <strong>{{ summaryLoading ? '—' : (summary[item.value] || 0) }}</strong>
+        <strong>{{ summaryLoading ? '—' : summary[item.value] || 0 }}</strong>
       </article>
     </div>
 
@@ -34,7 +34,13 @@
           </button>
         </div>
         <div class="search-box">
-          <input v-model="keyword" type="search" placeholder="搜索美食名称" @keyup.enter="loadRecords" />
+          <input
+            v-model="keyword"
+            type="search"
+            placeholder="搜索美食名称"
+            aria-label="搜索美食名称"
+            @keyup.enter="loadRecords"
+          />
           <button type="button" @click="loadRecords">搜索</button>
         </div>
       </div>
@@ -50,7 +56,10 @@
           <template #default="{ row }">
             <div class="content-cell">
               <strong>{{ row.meishimingcheng }}</strong>
-              <span>{{ row.meishileibie || '未分类' }} · {{ row.shangpusuozaidi || '未填写位置' }}</span>
+              <span
+                >{{ row.meishileibie || '未分类' }} ·
+                {{ row.shangpusuozaidi || '未填写位置' }}</span
+              >
             </div>
           </template>
         </el-table-column>
@@ -95,12 +104,30 @@
         </div>
 
         <dl class="meta-grid">
-          <div><dt>投稿人</dt><dd>{{ selected.yonghuming || '未知' }}</dd></div>
-          <div><dt>版本</dt><dd>v{{ selected.contentVersion || 1 }}</dd></div>
-          <div><dt>价格</dt><dd>¥{{ selected.shangpinjiage || '未填写' }}</dd></div>
-          <div><dt>推荐指数</dt><dd>{{ selected.tuijianzhishu ? selected.tuijianzhishu + '星' : '未填写' }}</dd></div>
-          <div><dt>位置</dt><dd>{{ selected.shangpusuozaidi || '未填写' }}</dd></div>
-          <div><dt>提交时间</dt><dd>{{ selected.submitTime || '未知' }}</dd></div>
+          <div>
+            <dt>投稿人</dt>
+            <dd>{{ selected.yonghuming || '未知' }}</dd>
+          </div>
+          <div>
+            <dt>版本</dt>
+            <dd>v{{ selected.contentVersion || 1 }}</dd>
+          </div>
+          <div>
+            <dt>价格</dt>
+            <dd>¥{{ selected.shangpinjiage || '未填写' }}</dd>
+          </div>
+          <div>
+            <dt>推荐指数</dt>
+            <dd>{{ selected.tuijianzhishu ? selected.tuijianzhishu + '星' : '未填写' }}</dd>
+          </div>
+          <div>
+            <dt>位置</dt>
+            <dd>{{ selected.shangpusuozaidi || '未填写' }}</dd>
+          </div>
+          <div>
+            <dt>提交时间</dt>
+            <dd>{{ selected.submitTime || '未知' }}</dd>
+          </div>
         </dl>
 
         <section class="content-section">
@@ -110,7 +137,9 @@
               v-for="image in selectedImages"
               :key="image"
               :src="image"
+              :alt="selected.meishimingcheng || '待审内容图片'"
               fit="cover"
+              lazy
               :preview-src-list="selectedImages"
             />
           </div>
@@ -144,10 +173,20 @@
             placeholder="通过时可留空；驳回时必须说明可执行的修改建议。"
           ></textarea>
           <div class="action-row">
-            <button class="approve-button" type="button" :disabled="reviewing" @click="review('APPROVE')">
+            <button
+              class="approve-button"
+              type="button"
+              :disabled="reviewing"
+              @click="review('APPROVE')"
+            >
               通过并发布
             </button>
-            <button class="reject-button" type="button" :disabled="reviewing" @click="review('REJECT')">
+            <button
+              class="reject-button"
+              type="button"
+              :disabled="reviewing"
+              @click="review('REJECT')"
+            >
               驳回并退回修改
             </button>
           </div>

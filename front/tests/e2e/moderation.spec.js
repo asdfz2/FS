@@ -4,7 +4,7 @@ async function fulfillJson(route, body) {
   await route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   })
 }
 
@@ -39,14 +39,14 @@ test('rejected submission can be edited and resubmitted', async ({ page }, testI
     meishizhaopian: '',
     shangpinjiage: '22.00',
     auditStatus: 'REJECTED',
-    auditReason: '请补充更清晰的实拍图片'
+    auditReason: '请补充更清晰的实拍图片',
   }
 
   await page.route('**/api/meishijianshang/mine**', (route) =>
     fulfillJson(route, {
       code: 0,
-      data: { list: [rejected], total: 1 }
-    })
+      data: { list: [rejected], total: 1 },
+    }),
   )
 
   let resubmitBody
@@ -87,7 +87,7 @@ test('admin reviews pending content and sees the audit timeline', async ({ page 
     shangpinjiage: '16.00',
     yonghuming: '用户2',
     auditStatus: 'PENDING',
-    auditReason: null
+    auditReason: null,
   }
 
   await page.route('**/api/meishijianshang/page**', async (route) => {
@@ -96,7 +96,7 @@ test('admin reviews pending content and sees the audit timeline', async ({ page 
     const list = !status || status === 'PENDING' ? [pending] : []
     await fulfillJson(route, {
       code: 0,
-      data: { list, total: list.length }
+      data: { list, total: list.length },
     })
   })
 
@@ -111,10 +111,10 @@ test('admin reviews pending content and sees the audit timeline', async ({ page 
           action: 'REJECTED',
           operator: 'admin',
           reason: '图片不够清晰',
-          createdAt: '2026-11-08 10:20:00'
-        }
-      ]
-    })
+          createdAt: '2026-11-08 10:20:00',
+        },
+      ],
+    }),
   )
 
   let reviewBody
@@ -124,7 +124,7 @@ test('admin reviews pending content and sees the audit timeline', async ({ page 
       code: 0,
       msg: '审核完成',
       auditStatus: 'APPROVED',
-      contentVersion: 3
+      contentVersion: 3,
     })
   })
 

@@ -15,7 +15,9 @@
 
     <template v-else>
       <!-- 流式生成中：只展示纯文本进度，避免半成品 HTML 注入面 -->
-      <pre v-if="status === 'streaming'" class="ai-stream">{{ streamedText }}<span class="caret">▊</span></pre>
+      <pre
+        v-if="status === 'streaming'"
+        class="ai-stream">{{ streamedText }}<span class="caret">▊</span></pre>
 
       <!-- 生成完成：marked → DOMPurify 后一次性渲染 -->
       <!-- eslint-disable-next-line vue/no-v-html -- marked → DOMPurify 顺序固定，流式阶段只渲染纯文本 -->
@@ -143,11 +145,20 @@ export default {
     display: block;
     height: 14px;
     border-radius: 6px;
-    background: linear-gradient(90deg, var(--rule, rgba(24, 26, 27, 0.08)) 25%, transparent 50%, var(--rule, rgba(24, 26, 27, 0.08)) 75%);
+    background: linear-gradient(
+      90deg,
+      var(--rule, rgba(24, 26, 27, 0.08)) 25%,
+      transparent 50%,
+      var(--rule, rgba(24, 26, 27, 0.08)) 75%
+    );
     background-size: 200% 100%;
     animation: ai-shimmer 1.4s infinite;
-    &:nth-child(2) { width: 86%; }
-    &:nth-child(3) { width: 64%; }
+    &:nth-child(2) {
+      width: 86%;
+    }
+    &:nth-child(3) {
+      width: 64%;
+    }
   }
 }
 
@@ -173,15 +184,27 @@ export default {
   font-size: 14px;
   line-height: 1.8;
   color: var(--ink, #1c1e20);
-  :deep(p) { margin: 0 0 10px; }
-  :deep(strong) { color: var(--ink, #1c1e20); }
+  :deep(p) {
+    margin: 0 0 10px;
+  }
+  :deep(strong) {
+    color: var(--ink, #1c1e20);
+  }
   :deep(ul),
-  :deep(ol) { margin: 6px 0 10px; padding-left: 20px; }
-  :deep(li) { margin: 2px 0; }
+  :deep(ol) {
+    margin: 6px 0 10px;
+    padding-left: 20px;
+  }
+  :deep(li) {
+    margin: 2px 0;
+  }
   :deep(h1),
   :deep(h2),
   :deep(h3),
-  :deep(h4) { font-size: 15px; margin: 0 0 8px; }
+  :deep(h4) {
+    font-size: 15px;
+    margin: 0 0 8px;
+  }
 }
 
 .ai-meta {
@@ -238,8 +261,13 @@ export default {
     letter-spacing: 0.02em;
     cursor: pointer;
     transition: opacity 0.15s ease;
-    &:hover:not(:disabled) { opacity: 0.88; }
-    &:disabled { opacity: 0.45; cursor: not-allowed; }
+    &:hover:not(:disabled) {
+      opacity: 0.88;
+    }
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
   }
   .ai-btn-link {
     border: none;
@@ -249,16 +277,26 @@ export default {
     font-weight: 600;
     cursor: pointer;
     padding: 4px 2px;
-    &:hover { text-decoration: underline; }
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
 @keyframes ai-shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
 }
 @keyframes ai-blink {
-  from { opacity: 1; }
-  to { opacity: 0; }
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 </style>

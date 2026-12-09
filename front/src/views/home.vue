@@ -25,7 +25,6 @@
         contentUnit="条"
         bottom-title="美食分享"
         :bottom-content="stats.foodDelta"
-        trend="up"
       />
       <HomeCard
         title="USERS"
@@ -34,7 +33,6 @@
         contentUnit="人"
         bottom-title="注册用户"
         :bottom-content="stats.userDelta"
-        trend="up"
       />
       <HomeCard
         title="COMMENTS"
@@ -43,7 +41,6 @@
         contentUnit="条"
         bottom-title="评论互动"
         :bottom-content="stats.commentDelta"
-        trend="up"
       />
       <HomeCard
         title="VIEWS"
@@ -52,9 +49,13 @@
         contentUnit=""
         bottom-title="浏览量"
         :bottom-content="stats.viewDelta"
-        trend="up"
       />
     </section>
+
+    <p v-if="statsError" class="stats-error">
+      部分统计数据加载失败，显示为「—」。
+      <button class="link-btn" type="button" @click="loadStats">重试</button>
+    </p>
 
     <section class="grid">
       <div class="grid-main">
@@ -84,44 +85,66 @@ export default {
   components: { PageHead, HomeCard, HomeChart, HomeProgress, HomeComment, UiIcon },
   data() {
     return {
-      stats: { food: '—', user: '—', comment: '—', view: '—', foodDelta: '', userDelta: '', commentDelta: '', viewDelta: '' }
+      stats: {
+        food: '—',
+        user: '—',
+        comment: '—',
+        view: '—',
+        foodDelta: '',
+        userDelta: '',
+        commentDelta: '',
+        viewDelta: '',
+      },
+      statsError: false,
     }
   },
   computed: {
     displayName() {
       const name = this.$storage.get('adminName')
       return name ? `${name}` : '管理员'
-    }
+    },
   },
   mounted() {
     this.checkSession()
     this.loadStats()
   },
   methods: {
-    go(path) { if (path) router.push(path) },
+    go(path) {
+      if (path) router.push(path)
+    },
     checkSession() {
       if (!this.$storage.get('Token')) return
       this.$http({
         url: `${this.$storage.get('sessionTable')}/session`,
-        method: 'get'
-      }).then(({ data }) => {
-        if (data && data.code !== 0) router.push({ name: 'login' })
-      }).catch(() => {})
+        method: 'get',
+      })
+        .then(({ data }) => {
+          if (data && data.code !== 0) router.push({ name: 'login' })
+        })
+        .catch(() => {})
     },
     async loadStats() {
+      this.statsError = false
       const tasks = [
         this.countOf('meishijianshang', 'food', 'foodDelta'),
-        this.countOf('yonghu',          'user', 'userDelta'),
-        this.countOf('discussmeishijianshang', 'comment', 'commentDelta')
+        this.countOf('yonghu', 'user', 'userDelta'),
+        this.countOf('discussmeishijianshang', 'comment', 'commentDelta'),
       ]
       // 浏览量（meishijianshang 列表求和）单独跑，失败不影响其它
       try {
-        const { data } = await this.$http({ url: 'meishijianshang/list?page=1&limit=1000', method: 'get' })
+        const { data } = await this.$http({
+          url: 'meishijianshang/list?page=1&limit=1000',
+          method: 'get',
+        })
         if (data?.code === 0) {
           const total = (data.data?.list || []).reduce((s, x) => s + (Number(x.clicknum) || 0), 0)
           this.stats.view = total.toLocaleString()
+        } else {
+          this.statsError = true
         }
-      } catch {}
+      } catch {
+        this.statsError = true
+      }
       await Promise.all(tasks)
     },
     async countOf(table, key, deltaKey) {
@@ -130,10 +153,14 @@ export default {
         if (data?.code === 0) {
           this.stats[key] = (data.data?.total ?? 0).toLocaleString()
           this.stats[deltaKey] = ''
+        } else {
+          this.statsError = true
         }
-      } catch {}
-    }
-  }
+      } catch {
+        this.statsError = true
+      }
+    },
+  },
 }
 </script>
 
@@ -155,7 +182,17 @@ export default {
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 18px;
 }
-.comment { display: block; }
+.comment {
+  display: block;
+}
+.stats-error {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--err);
+  font-size: 13px;
+}
 
 .link-btn {
   display: inline-flex;
@@ -169,18 +206,29 @@ export default {
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: color .15s ease, border-color .15s ease;
-  &:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+  &:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
 }
 
 @media (max-width: 980px) {
-  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid  { grid-template-columns: minmax(0, 1fr); }
+  .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 @media (max-width: 560px) {
-  .cards { grid-template-columns: minmax(0, 1fr); }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 </style>

@@ -104,7 +104,7 @@ export function useFoodListRoute({ limit = 9, withCategories = true } = {}) {
     stopRouteWatch = watch(
       () => route.query,
       () => applyRoute(),
-      { deep: true }
+      { deep: true },
     )
     applyRoute()
     list.loadCategories()
@@ -160,6 +160,6 @@ export function useFoodListRoute({ limit = 9, withCategories = true } = {}) {
     selectCategory,
     changePage,
     setView,
-    rememberScroll
+    rememberScroll,
   }
 }

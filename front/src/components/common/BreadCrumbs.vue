@@ -20,18 +20,20 @@ export default {
       if (this.$route.path === '/index') {
         return [{ label: '工作台', current: true }]
       }
-      return [{
-        label: this.$route.meta?.menu || this.$route.name || '页面',
-        path: this.$route.path,
-        current: true
-      }]
-    }
+      return [
+        {
+          label: this.$route.meta?.menu || this.$route.name || '页面',
+          path: this.$route.path,
+          current: true,
+        },
+      ]
+    },
   },
   methods: {
     go(path) {
       if (this.$route.path !== path) this.$router.push(path)
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -48,7 +50,7 @@ export default {
   border: 0;
   font-family: var(--font-display);
   font-size: 11px;
-  letter-spacing: .18em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 
   button {
@@ -60,11 +62,20 @@ export default {
     font: inherit;
     letter-spacing: inherit;
     text-transform: inherit;
-    transition: color .15s ease;
+    transition: color 0.15s ease;
 
-    &:hover:not(.current) { color: var(--accent); }
-    &.current { color: var(--ink); font-weight: 600; cursor: default; }
+    &:hover:not(.current) {
+      color: var(--accent);
+    }
+    &.current {
+      color: var(--ink);
+      font-weight: 600;
+      cursor: default;
+    }
   }
-  .separator { color: var(--ink-mute); opacity: .5; }
+  .separator {
+    color: var(--ink-mute);
+    opacity: 0.5;
+  }
 }
 </style>

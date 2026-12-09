@@ -9,8 +9,8 @@ export default {
   name: 'UiTag',
   props: {
     tone: { type: String, default: 'neutral' }, // neutral | accent | ok | warn | err
-    outlined: { type: Boolean, default: true }
-  }
+    outlined: { type: Boolean, default: true },
+  },
 }
 </script>
 
@@ -24,7 +24,7 @@ export default {
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: 1;
   white-space: nowrap;
@@ -32,9 +32,25 @@ export default {
   background: var(--paper-2);
   color: var(--ink-soft);
 
-  &.is-accent { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
-  &.is-ok     { color: var(--ok);       border-color: #c9e3d2;             background: #e9f3ec; }
-  &.is-warn   { color: var(--warn);     border-color: #e8d6a4;             background: #faf2dd; }
-  &.is-err    { color: var(--err);      border-color: #e9b8b3;             background: #fbe3df; }
+  &.is-accent {
+    color: var(--accent);
+    border-color: var(--accent-soft);
+    background: var(--accent-soft);
+  }
+  &.is-ok {
+    color: var(--ok);
+    border-color: #c9e3d2;
+    background: #e9f3ec;
+  }
+  &.is-warn {
+    color: var(--warn);
+    border-color: #e8d6a4;
+    background: #faf2dd;
+  }
+  &.is-err {
+    color: var(--err);
+    border-color: #e9b8b3;
+    background: #fbe3df;
+  }
 }
 </style>

@@ -1,5 +1,12 @@
 <template>
-  <aside class="admin-aside" aria-label="后台导航">
+  <button
+    v-if="mobileOpen"
+    type="button"
+    class="nav-backdrop"
+    aria-label="关闭导航菜单"
+    @click="mobileOpen = false"
+  ></button>
+  <aside class="admin-aside" :class="{ 'is-open': mobileOpen }" aria-label="后台导航">
     <p class="aside-eyebrow">NAVIGATION</p>
     <nav>
       <button
@@ -32,21 +39,41 @@ import menu from '@/utils/menu'
 import storage from '@/utils/storage'
 
 export default {
+  data() {
+    return { mobileOpen: false }
+  },
+  watch: {
+    '$route.path'() {
+      this.mobileOpen = false
+    },
+  },
+  mounted() {
+    this.onNavToggle = (event) => {
+      this.mobileOpen = Boolean(event.detail && event.detail.open)
+    }
+    window.addEventListener('admin-nav-toggle', this.onNavToggle)
+  },
+  beforeUnmount() {
+    window.removeEventListener('admin-nav-toggle', this.onNavToggle)
+  },
   computed: {
     menuItems() {
       const role = storage.get('role')
-      const roleMenu = menu.list().find(item => item.roleName === role)
-      return (roleMenu?.backMenu || []).map(group => {
-        const child = group.child?.[0]
-        return { label: group.menu, path: child ? `/${child.tableName}` : '' }
-      }).filter(item => item.path)
-    }
+      const roleMenu = menu.list().find((item) => item.roleName === role)
+      return (roleMenu?.backMenu || [])
+        .map((group) => {
+          const child = group.child?.[0]
+          return { label: group.menu, path: child ? `/${child.tableName}` : '' }
+        })
+        .filter((item) => item.path)
+    },
   },
   methods: {
     go(path) {
+      this.mobileOpen = false
       if (path && this.$route.path !== path) this.$router.push(path)
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -68,12 +95,16 @@ export default {
   font-family: var(--font-display);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .24em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--ink-mute);
 }
 
-nav { display: flex; flex-direction: column; gap: 2px; }
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 .menu-item {
   position: relative;
@@ -90,7 +121,9 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   font-weight: 500;
   text-align: left;
   cursor: pointer;
-  transition: background-color .15s ease, color .15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
   overflow: hidden;
 }
 .menu-item .bar {
@@ -100,17 +133,49 @@ nav { display: flex; flex-direction: column; gap: 2px; }
   margin-right: 12px;
   background: transparent;
   border-radius: 2px;
-  transition: background-color .15s ease;
+  transition: background-color 0.15s ease;
 }
-.menu-item:hover { color: var(--ink); background: var(--paper-2); }
+.menu-item:hover {
+  color: var(--ink);
+  background: var(--paper-2);
+}
 .menu-item.is-active {
   color: var(--ink);
   background: var(--paper-2);
   font-weight: 600;
 }
-.menu-item.is-active .bar { background: var(--accent); }
+.menu-item.is-active .bar {
+  background: var(--accent);
+}
+
+.nav-backdrop {
+  display: none;
+}
 
 @media (max-width: 860px) {
-  .admin-aside { display: none; }
+  .nav-backdrop {
+    display: block;
+    position: fixed;
+    inset: 64px 0 0 0;
+    z-index: 39;
+    background: rgba(22, 20, 19, 0.45);
+    border: 0;
+    cursor: pointer;
+  }
+  .admin-aside {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    bottom: 0;
+    z-index: 40;
+    width: 240px;
+    min-height: 0;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+    box-shadow: var(--shadow-2);
+  }
+  .admin-aside.is-open {
+    transform: translateX(0);
+  }
 }
 </style>

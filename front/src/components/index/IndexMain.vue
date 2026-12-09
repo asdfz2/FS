@@ -9,7 +9,7 @@
 
 <script>
 export default {
-  name: 'IndexMain'
+  name: 'IndexMain',
 }
 </script>
 
@@ -26,6 +26,8 @@ export default {
 }
 
 @media (max-width: 860px) {
-  .admin-main { padding: 20px 16px 40px; }
+  .admin-main {
+    padding: 20px 16px 40px;
+  }
 }
 </style>

@@ -3,22 +3,22 @@
 
 :root {
   // —— 颜色 ——
-  --ink:           #161413;     // 主文字
-  --ink-soft:      #4a443f;     // 次要文字
-  --ink-mute:      #8a847b;     // 辅助/占位文字
-  --paper:         #fbf7f0;     // 主背景（米白）
-  --paper-2:       #f3ece1;     // 卡片/分割区背景
-  --paper-3:       #ede4d2;     // 表格 hover / 输入底
-  --rule:          #e6dfd2;     // 边框、分隔线
-  --cream:         #efe6d2;     // 高亮带
-  --accent:        #d6502c;     // 暖橙红（强调色，限定使用）
-  --accent-2:      #b03f1f;     // 强调色 hover/dark
-  --accent-soft:   #f6d8cc;     // 强调色浅底
-  --ok:            #2f7a4a;     // 成功（去 Element 默认绿感）
-  --warn:          #b07a18;
-  --err:           #b3261e;
+  --ink: #161413; // 主文字
+  --ink-soft: #4a443f; // 次要文字
+  --ink-mute: #8a847b; // 辅助/占位文字
+  --paper: #fbf7f0; // 主背景（米白）
+  --paper-2: #f3ece1; // 卡片/分割区背景
+  --paper-3: #ede4d2; // 表格 hover / 输入底
+  --rule: #e6dfd2; // 边框、分隔线
+  --cream: #efe6d2; // 高亮带
+  --accent: #d6502c; // 暖橙红（强调色，限定使用）
+  --accent-2: #b03f1f; // 强调色 hover/dark
+  --accent-soft: #f6d8cc; // 强调色浅底
+  --ok: #2f7a4a; // 成功（去 Element 默认绿感）
+  --warn: #b07a18;
+  --err: #b3261e;
   // 作纯色底的文字前景时用：--warn 配米白只有 3.4:1，达不到 WCAG AA 正文 4.5:1
-  --warn-deep:     #8a5c0d;
+  --warn-deep: #8a5c0d;
 
   // —— 圆角 ——
   --r-1: 6px;
@@ -27,28 +27,30 @@
   --r-pill: 999px;
 
   // —— 阴影 ——
-  --shadow-1: 0 1px 0 rgba(22, 20, 19, .04), 0 8px 24px rgba(22, 20, 19, .06);
-  --shadow-2: 0 1px 0 rgba(22, 20, 19, .04), 0 18px 40px rgba(22, 20, 19, .10);
-  --shadow-pop: 0 2px 0 rgba(22, 20, 19, .04), 0 30px 60px rgba(22, 20, 19, .14);
+  --shadow-1: 0 1px 0 rgba(22, 20, 19, 0.04), 0 8px 24px rgba(22, 20, 19, 0.06);
+  --shadow-2: 0 1px 0 rgba(22, 20, 19, 0.04), 0 18px 40px rgba(22, 20, 19, 0.1);
+  --shadow-pop: 0 2px 0 rgba(22, 20, 19, 0.04), 0 30px 60px rgba(22, 20, 19, 0.14);
 
   // —— 字体 ——
   // 标题字体自托管；中文正文字体走操作系统栈，避免下载完整 CJK 字体包。
-  --font-display: "Fraunces", "Source Han Serif SC", "Songti SC", "STSong", serif;
-  --font-body:    -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
-  --font-mono:    "JetBrains Mono", ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  --font-display: 'Fraunces', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
+  --font-body:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Source Han Sans SC',
+    'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Menlo', monospace;
 
   // —— 字号比例（杂志感） ——
   --fs-eyebrow: 12px;
-  --fs-meta:    13px;
-  --fs-body:    15px;
-  --fs-lead:    18px;
-  --fs-h3:      22px;
-  --fs-h2:      30px;
-  --fs-h1:      44px;
+  --fs-meta: 13px;
+  --fs-body: 15px;
+  --fs-lead: 18px;
+  --fs-h3: 22px;
+  --fs-h2: 30px;
+  --fs-h1: 44px;
   --fs-display: 72px;
 
   // —— 节奏 ——
   --gutter: 24px;
-  --max-w:  1240px;
+  --max-w: 1240px;
   --header-h: 72px;
 }

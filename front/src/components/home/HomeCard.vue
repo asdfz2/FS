@@ -24,14 +24,14 @@ import UiIcon from '@/components/ui/Icon.vue'
 export default {
   components: { UiIcon },
   props: {
-    title:       { type: String, required: true },
-    titleUnit:   { type: String, default: '' },
-    content:     { type: [String, Number], required: true },
+    title: { type: String, required: true },
+    titleUnit: { type: String, default: '' },
+    content: { type: [String, Number], required: true },
     contentUnit: { type: String, default: '' },
     bottomTitle: { type: String, default: '' },
-    bottomContent:{ type: String, default: '' },
-    trend:       { type: String, default: '' } // up | down | ''
-  }
+    bottomContent: { type: String, default: '' },
+    trend: { type: String, default: '' }, // up | down | ''
+  },
 }
 </script>
 
@@ -45,21 +45,31 @@ export default {
   flex-direction: column;
   gap: 12px;
   min-height: 132px;
-  transition: box-shadow .2s ease, transform .2s ease;
-  &:hover { box-shadow: var(--shadow-1); transform: translateY(-1px); }
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+  &:hover {
+    box-shadow: var(--shadow-1);
+    transform: translateY(-1px);
+  }
 }
 .eyebrow {
   margin: 0;
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .18em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-soft);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
 }
 .number {
   margin: 0;
@@ -72,8 +82,8 @@ export default {
     font-size: 38px;
     line-height: 1;
     color: var(--ink);
-    letter-spacing: -.02em;
-    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.02em;
+    font-variation-settings: 'opsz' 96;
   }
   .unit {
     font-family: var(--font-display);
@@ -95,7 +105,9 @@ export default {
     align-items: center;
     gap: 4px;
     color: var(--ink-soft);
-    .flip { transform: rotate(180deg); }
+    .flip {
+      transform: rotate(180deg);
+    }
   }
 }
 </style>

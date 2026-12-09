@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createSseParser, dispatchSseFrame, streamSse } from '@/utils/sse'
 
-const contentFrame = piece =>
+const contentFrame = (piece) =>
   `data: ${JSON.stringify({ choices: [{ delta: { content: piece }, index: 0 }] })}`
 
 describe('createSseParser', () => {
@@ -105,7 +105,7 @@ describe('streamSse', () => {
     const done = vi.fn()
     const onError = vi.fn()
     await streamSse('/api/ai/summary/22/generate', {
-      onChunk: piece => pieces.push(piece),
+      onChunk: (piece) => pieces.push(piece),
       onDone: done,
       onError,
     })

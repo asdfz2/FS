@@ -28,9 +28,12 @@ export function useFoodDetail() {
   const commentContent = ref('')
   const commentSubmitting = ref(false)
   const commentList = ref([])
+  const commentLoadError = ref(false)
   const collectId = ref(null)
 
-  const sanitizedIntro = computed(() => sanitizeHtml(detailData.value.meishijieshao) || '<p>暂无介绍</p>')
+  const sanitizedIntro = computed(
+    () => sanitizeHtml(detailData.value.meishijieshao) || '<p>暂无介绍</p>',
+  )
   const firstImage = computed(() => {
     const picture = detailData.value.meishizhaopian
     return resolveUploadUrl(picture ? picture.split(',')[0] : '')
@@ -38,9 +41,12 @@ export function useFoodDetail() {
   const notFoundTitle = computed(() => '内容走丢了')
   const notFoundSub = computed(() => c('error.notFound'))
   const toastLogin = computed(() => c('toast.loginToAct'))
-  const isOwnPost = computed(() => Boolean(
-    detailData.value.yonghuming && detailData.value.yonghuming === dep('$storage').get('adminName'),
-  ))
+  const isOwnPost = computed(() =>
+    Boolean(
+      detailData.value.yonghuming &&
+      detailData.value.yonghuming === dep('$storage').get('adminName'),
+    ),
+  )
 
   function getDetail() {
     pageLoading.value = true
@@ -50,8 +56,12 @@ export function useFoodDetail() {
         if (data && data.code === 0 && data.data) detailData.value = data.data
         else loadError.value = true
       })
-      .catch(() => { loadError.value = true })
-      .finally(() => { pageLoading.value = false })
+      .catch(() => {
+        loadError.value = true
+      })
+      .finally(() => {
+        pageLoading.value = false
+      })
   }
 
   function reload() {
@@ -61,14 +71,21 @@ export function useFoodDetail() {
   }
 
   function getComment() {
+    commentLoadError.value = false
     return dep('$http')({
       url: `discussmeishijianshang/list?page=1&limit=100&refid=${dep('$route').query.id}`,
       method: 'get',
     })
       .then(({ data }) => {
-        if (data && data.code === 0) commentList.value = data.data.list || []
+        if (data && data.code === 0) {
+          commentList.value = data.data.list || []
+        } else {
+          commentLoadError.value = true
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        commentLoadError.value = true
+      })
   }
 
   function checkCollect() {
@@ -87,14 +104,18 @@ export function useFoodDetail() {
 
   function runAction(request) {
     actionLoading.value = true
-    return request().finally(() => { actionLoading.value = false })
+    return request().finally(() => {
+      actionLoading.value = false
+    })
   }
 
   function thumbUp() {
-    return runAction(() => dep('$http')({
-      url: `meishijianshang/thumbsup/${dep('$route').query.id}?type=1`,
-      method: 'get',
-    })).then(({ data }) => {
+    return runAction(() =>
+      dep('$http')({
+        url: `meishijianshang/thumbsup/${dep('$route').query.id}?type=1`,
+        method: 'get',
+      }),
+    ).then(({ data }) => {
       if (data && data.code === 0 && !isThumb.value) {
         isThumb.value = true
         detailData.value.thumbsupnum = (detailData.value.thumbsupnum || 0) + 1
@@ -106,10 +127,12 @@ export function useFoodDetail() {
   }
 
   function crazy() {
-    return runAction(() => dep('$http')({
-      url: `meishijianshang/thumbsup/${dep('$route').query.id}?type=2`,
-      method: 'get',
-    })).then(({ data }) => {
+    return runAction(() =>
+      dep('$http')({
+        url: `meishijianshang/thumbsup/${dep('$route').query.id}?type=2`,
+        method: 'get',
+      }),
+    ).then(({ data }) => {
       if (data && data.code === 0 && !isCrazy.value) {
         isCrazy.value = true
         detailData.value.crazilynum = (detailData.value.crazilynum || 0) + 1
@@ -171,7 +194,8 @@ export function useFoodDetail() {
       method: 'get',
     })
       .then(({ data }) => {
-        if (data && data.code === 0 && data.data.list && data.data.list.length > 0) isFriend.value = true
+        if (data && data.code === 0 && data.data.list && data.data.list.length > 0)
+          isFriend.value = true
       })
       .catch(() => {})
   }
@@ -192,15 +216,17 @@ export function useFoodDetail() {
       return
     }
     if (isFriend.value) return
-    return runAction(() => dep('$http')({
-      url: 'wodehaoyou/save',
-      method: 'post',
-      data: {
-        yonghuming,
-        xingming: detailData.value.xingming || yonghuming,
-        tianjiashijian: new Date().toISOString().slice(0, 19).replace('T', ' '),
-      },
-    })).then(({ data }) => {
+    return runAction(() =>
+      dep('$http')({
+        url: 'wodehaoyou/save',
+        method: 'post',
+        data: {
+          yonghuming,
+          xingming: detailData.value.xingming || yonghuming,
+          tianjiashijian: new Date().toISOString().slice(0, 19).replace('T', ' '),
+        },
+      }),
+    ).then(({ data }) => {
       if (data && data.code === 0) {
         isFriend.value = true
         dep('$message').success(c('toast.friendOk'))
@@ -224,17 +250,19 @@ export function useFoodDetail() {
           dep('$message').success('评论成功')
           commentContent.value = ''
           getComment()
+        } else {
+          dep('$message').warning((data && data.msg) || '评论发送失败')
         }
       })
-      .finally(() => { commentSubmitting.value = false })
+      .finally(() => {
+        commentSubmitting.value = false
+      })
   }
 
   function validReturnTo(value) {
     return (
       typeof value === 'string' &&
-      (value === '/front' ||
-        value.startsWith('/front/') ||
-        value.startsWith('/front?')) &&
+      (value === '/front' || value.startsWith('/front/') || value.startsWith('/front?')) &&
       !value.includes('/detail')
     )
   }
@@ -302,13 +330,43 @@ export function useFoodDetail() {
   })
 
   return {
-    detailData, pageLoading, loadError, isLogin, isThumb, isCrazy,
-    isCollected, isFriend, actionLoading, commentContent, commentSubmitting,
-    commentList, collectId,
-    sanitizedIntro, firstImage, notFoundTitle, notFoundSub, toastLogin, isOwnPost,
-    backLabel, backTarget,
-    formatRelative, getDetail, reload, getComment, checkCollect, thumbUp, crazy,
-    collect, checkFriend, addFriend, runAction, submitComment, goLogin, goBack,
-    avatarText, formatPrice,
+    detailData,
+    pageLoading,
+    loadError,
+    isLogin,
+    isThumb,
+    isCrazy,
+    isCollected,
+    isFriend,
+    actionLoading,
+    commentContent,
+    commentSubmitting,
+    commentList,
+    commentLoadError,
+    collectId,
+    sanitizedIntro,
+    firstImage,
+    notFoundTitle,
+    notFoundSub,
+    toastLogin,
+    isOwnPost,
+    backLabel,
+    backTarget,
+    formatRelative,
+    getDetail,
+    reload,
+    getComment,
+    checkCollect,
+    thumbUp,
+    crazy,
+    collect,
+    checkFriend,
+    addFriend,
+    runAction,
+    submitComment,
+    goLogin,
+    goBack,
+    avatarText,
+    formatPrice,
   }
 }

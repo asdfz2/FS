@@ -33,19 +33,26 @@ export function useReviewCenter() {
   const reviewing = ref(false)
 
   const summaryCards = computed(() => statusTabs.slice(0, 3))
-  const selectedImages = computed(() => String(selected.value?.meishizhaopian || '')
-    .split(',')
-    .filter(Boolean)
-    .map(resolveUploadUrl))
-  const sanitizedDescription = computed(() =>
-    sanitizeHtml(selected.value?.meishijieshao) || '<p>暂无内容介绍。</p>')
+  const selectedImages = computed(() =>
+    String(selected.value?.meishizhaopian || '')
+      .split(',')
+      .filter(Boolean)
+      .map(resolveUploadUrl),
+  )
+  const sanitizedDescription = computed(
+    () => sanitizeHtml(selected.value?.meishijieshao) || '<p>暂无内容介绍。</p>',
+  )
 
   function statusLabel(status) {
-    return {
-      PENDING: '待审核',
-      APPROVED: '已通过',
-      REJECTED: '已驳回',
-    }[status] || status || '未知'
+    return (
+      {
+        PENDING: '待审核',
+        APPROVED: '已通过',
+        REJECTED: '已驳回',
+      }[status] ||
+      status ||
+      '未知'
+    )
   }
 
   function buildPageUrl(status, limit = 100) {
@@ -59,10 +66,12 @@ export function useReviewCenter() {
     summaryLoading.value = true
     const statuses = ['PENDING', 'APPROVED', 'REJECTED']
     try {
-      const results = await Promise.all(statuses.map(async (status) => {
-        const { data } = await dep('$http')({ url: buildPageUrl(status, 1), method: 'get' })
-        return [status, data?.data?.total || 0]
-      }))
+      const results = await Promise.all(
+        statuses.map(async (status) => {
+          const { data } = await dep('$http')({ url: buildPageUrl(status, 1), method: 'get' })
+          return [status, data?.data?.total || 0]
+        }),
+      )
       summary.value = Object.fromEntries(results)
     } catch {
       dep('$message').error('审核统计加载失败')
@@ -71,18 +80,29 @@ export function useReviewCenter() {
     }
   }
 
+  let recordsVersion = 0
+  let recordsAbort = null
+
   async function loadRecords() {
+    // 与列表页相同的竞态双保险：版本号丢弃过期响应，AbortController 取消在途请求
+    const version = ++recordsVersion
+    if (recordsAbort) recordsAbort.abort()
+    const controller = new AbortController()
+    recordsAbort = controller
     loading.value = true
     try {
       const { data } = await dep('$http')({
         url: buildPageUrl(activeStatus.value),
         method: 'get',
+        signal: controller.signal,
       })
+      if (version !== recordsVersion) return
       if (data?.code === 0) records.value = data.data?.list || []
-    } catch {
+    } catch (err) {
+      if (version !== recordsVersion || err?.name === 'AbortError') return
       dep('$message').error('审核列表加载失败')
     } finally {
-      loading.value = false
+      if (version === recordsVersion) loading.value = false
     }
   }
 
@@ -95,18 +115,28 @@ export function useReviewCenter() {
     loadRecords()
   }
 
+  let logsVersion = 0
+  let logsAbort = null
+
   async function loadLogs(id) {
+    const version = ++logsVersion
+    if (logsAbort) logsAbort.abort()
+    const controller = new AbortController()
+    logsAbort = controller
     logsLoading.value = true
     try {
       const { data } = await dep('$http')({
         url: `meishijianshang/auditLogs/${id}`,
         method: 'get',
+        signal: controller.signal,
       })
+      if (version !== logsVersion) return
       auditLogs.value = data?.data || []
-    } catch {
+    } catch (err) {
+      if (version !== logsVersion || err?.name === 'AbortError') return
       auditLogs.value = []
     } finally {
-      logsLoading.value = false
+      if (version === logsVersion) logsLoading.value = false
     }
   }
 
@@ -149,13 +179,35 @@ export function useReviewCenter() {
     }
   }
 
-  onMounted(() => { loadAll() })
+  onMounted(() => {
+    loadAll()
+  })
 
   return {
-    statusTabs, activeStatus, keyword, records, summary, summaryLoading, loading,
-    selected, drawerVisible, auditLogs, logsLoading, reviewReason, reviewing,
-    summaryCards, selectedImages, sanitizedDescription,
-    statusLabel, buildPageUrl, loadAll, loadSummary, loadRecords, changeStatus,
-    loadLogs, openReview, review,
+    statusTabs,
+    activeStatus,
+    keyword,
+    records,
+    summary,
+    summaryLoading,
+    loading,
+    selected,
+    drawerVisible,
+    auditLogs,
+    logsLoading,
+    reviewReason,
+    reviewing,
+    summaryCards,
+    selectedImages,
+    sanitizedDescription,
+    statusLabel,
+    buildPageUrl,
+    loadAll,
+    loadSummary,
+    loadRecords,
+    changeStatus,
+    loadLogs,
+    openReview,
+    review,
   }
 }

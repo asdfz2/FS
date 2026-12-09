@@ -16,6 +16,7 @@
             v-else
             v-model="searchForm[item.prop]"
             :placeholder="`搜索${item.label}`"
+            :aria-label="`搜索${item.label}`"
             clearable
             @keyup.enter="search"
           />
@@ -62,8 +63,10 @@
             <el-image
               v-if="firstImage(row[column.prop])"
               :src="firstImage(row[column.prop])"
+              :alt="column.label"
               :preview-src-list="imageList(row[column.prop]).map(resolveUploadUrl)"
               fit="cover"
+              lazy
               preview-teleported
             />
             <span v-else class="muted">无图片</span>

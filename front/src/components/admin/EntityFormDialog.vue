@@ -62,8 +62,10 @@
                 v-for="url in imageList(form[field.prop])"
                 :key="url"
                 :src="resolveUploadUrl(url)"
+                :alt="field.label"
                 :preview-src-list="imageList(form[field.prop]).map(resolveUploadUrl)"
                 fit="cover"
+                lazy
                 preview-teleported
               />
             </div>

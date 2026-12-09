@@ -4,19 +4,14 @@
       <div v-for="item in skeletonCount" :key="item" class="food-card food-card--skeleton">
         <div class="skeleton-image"></div>
         <div class="card-body">
-          <div class="skeleton-line" style="width:30%"></div>
-          <div class="skeleton-line" style="width:78%"></div>
-          <div class="skeleton-line" style="width:50%"></div>
+          <div class="skeleton-line" style="width: 30%"></div>
+          <div class="skeleton-line" style="width: 78%"></div>
+          <div class="skeleton-line" style="width: 50%"></div>
         </div>
       </div>
     </div>
 
-    <el-result
-      v-else-if="error"
-      icon="warning"
-      :title="errorTitle"
-      :sub-title="errorSub"
-    >
+    <el-result v-else-if="error" icon="warning" :title="errorTitle" :sub-title="errorSub">
       <template #extra>
         <button class="btn-text" @click="$emit('retry')">
           <ui-icon name="refresh" :size="14" />
@@ -38,6 +33,7 @@
               <el-image
                 class="food-image"
                 :src="firstImage(item)"
+                :alt="item.meishimingcheng || '美食图片'"
                 fit="cover"
                 lazy
               >
@@ -84,13 +80,19 @@ export default {
     error: { type: Boolean, default: false },
     skeletonCount: { type: Number, default: 6 },
     emptyText: { type: String, default: c('empty.foodList').title },
-    view: { type: String, default: 'grid' }
+    view: { type: String, default: 'grid' },
   },
   emits: ['detail', 'retry'],
   computed: {
-    errorTitle() { return c('error.load').split(' — ')[0] },
-    errorSub()  { return c('error.load').split(' — ')[1] || c('error.network') },
-    retryText() { return c('cta.retry') }
+    errorTitle() {
+      return c('error.load').split(' — ')[0]
+    },
+    errorSub() {
+      return c('error.load').split(' — ')[1] || c('error.network')
+    },
+    retryText() {
+      return c('cta.retry')
+    },
   },
   methods: {
     resolveUploadUrl,
@@ -101,8 +103,8 @@ export default {
     formatPrice(value) {
       const price = Number(value || 0)
       return Number.isFinite(price) ? price.toFixed(2) : '0.00'
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -122,19 +124,33 @@ export default {
   border-radius: var(--r-2);
   overflow: hidden;
   box-shadow: var(--shadow-1);
-  transition: box-shadow .2s ease, transform .2s ease;
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
   &:hover {
     box-shadow: var(--shadow-2);
     transform: translateY(-2px);
-    .food-image { transform: scale(1.04); }
-    .image-arrow { opacity: 1; transform: translate(0, 0); }
+    .food-image {
+      transform: scale(1.04);
+    }
+    .image-arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+    }
   }
 }
 .food-card--list {
   flex-direction: row;
   align-items: stretch;
-  .image-button { flex: 0 0 38%; max-width: 38%; }
-  .card-body { flex: 1; min-width: 0; padding: 22px 26px; }
+  .image-button {
+    flex: 0 0 38%;
+    max-width: 38%;
+  }
+  .card-body {
+    flex: 1;
+    min-width: 0;
+    padding: 22px 26px;
+  }
 }
 
 .image-button {
@@ -153,7 +169,12 @@ export default {
   background: var(--paper-2);
   overflow: hidden;
 }
-.food-image { display: block; width: 100%; height: 100%; transition: transform .35s ease; }
+.food-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.35s ease;
+}
 
 .image-placeholder {
   display: flex;
@@ -165,28 +186,33 @@ export default {
   background: var(--paper-2);
   font-family: var(--font-display);
   font-size: 13px;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 .image-tag {
   position: absolute;
-  top: 14px; left: 14px;
+  top: 14px;
+  left: 14px;
   padding: 4px 10px;
-  background: rgba(251, 247, 240, .92);
+  background: rgba(251, 247, 240, 0.92);
   color: var(--ink);
   border-radius: var(--r-pill);
   font-family: var(--font-display);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   backdrop-filter: blur(6px);
 }
 .image-arrow {
   position: absolute;
-  top: 14px; right: 14px;
-  width: 30px; height: 30px;
-  display: flex; align-items: center; justify-content: center;
+  top: 14px;
+  right: 14px;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--accent);
   color: #fff;
   border-radius: 50%;
@@ -194,7 +220,9 @@ export default {
   font-size: 16px;
   opacity: 0;
   transform: translate(-4px, 4px);
-  transition: opacity .2s ease, transform .2s ease;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
 }
 
 .card-body {
@@ -212,7 +240,7 @@ export default {
   font-size: 19px;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: -.005em;
+  letter-spacing: -0.005em;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 1;
 }
@@ -241,25 +269,34 @@ export default {
   gap: 6px;
   color: var(--ink-mute);
   font-size: 12px;
-  .dot { color: var(--rule); }
+  .dot {
+    color: var(--rule);
+  }
 }
-.count { font-variant-numeric: tabular-nums; }
-.author { color: var(--ink-soft); }
+.count {
+  font-variant-numeric: tabular-nums;
+}
+.author {
+  color: var(--ink-soft);
+}
 .price {
   font-family: var(--font-display);
   font-weight: 600;
   font-size: 20px;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -.01em;
+  letter-spacing: -0.01em;
 }
 
 // —— Skeleton ——
-.food-card--skeleton { box-shadow: none; pointer-events: none; }
+.food-card--skeleton {
+  box-shadow: none;
+  pointer-events: none;
+}
 .skeleton-image {
   aspect-ratio: 4 / 3;
   background: var(--paper-3);
-  background-image: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
 }
@@ -267,14 +304,20 @@ export default {
   height: 12px;
   background: var(--paper-3);
   border-radius: 4px;
-  background-image: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
 }
-.skeleton-line + .skeleton-line { margin-top: 8px; }
+.skeleton-line + .skeleton-line {
+  margin-top: 8px;
+}
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
 .btn-text {
@@ -288,16 +331,32 @@ export default {
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--ink);
   cursor: pointer;
-  &:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  &:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
 }
 
-@media (max-width: 980px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 980px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 620px) {
-  .grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
-  .food-card--list { flex-direction: column; .image-button { flex: 0 0 auto; max-width: none; } }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .food-card--list {
+    flex-direction: column;
+    .image-button {
+      flex: 0 0 auto;
+      max-width: none;
+    }
+  }
 }
 </style>

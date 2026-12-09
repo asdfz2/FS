@@ -9,7 +9,7 @@ const foods = [
     meishizhaopian: '/api/upload/food-1.jpg',
     clicknum: 128,
     yonghuming: '用户2',
-    shangpinjiage: 18
+    shangpinjiage: 18,
   },
   {
     id: 22,
@@ -19,15 +19,15 @@ const foods = [
     meishizhaopian: '/api/upload/food-2.jpg',
     clicknum: 96,
     yonghuming: '用户3',
-    shangpinjiage: 12
-  }
+    shangpinjiage: 12,
+  },
 ]
 
 async function fulfillJson(route, body) {
   await route.fulfill({
     status: 200,
     contentType: 'application/json',
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
   })
 }
 
@@ -41,7 +41,7 @@ async function mockApi(page) {
       if (limit >= 1000) {
         return fulfillJson(route, {
           code: 0,
-          data: { list: foods, total: foods.length }
+          data: { list: foods, total: foods.length },
         })
       }
 
@@ -57,14 +57,14 @@ async function mockApi(page) {
 
       return fulfillJson(route, {
         code: 0,
-        data: { list: pageFoods, total: 24 }
+        data: { list: pageFoods, total: 24 },
       })
     }
 
     if (path.endsWith('/config/list')) {
       return fulfillJson(route, {
         code: 0,
-        data: { list: [{ name: '今日甄选', value: '/api/upload/banner.jpg' }] }
+        data: { list: [{ name: '今日甄选', value: '/api/upload/banner.jpg' }] },
       })
     }
 
@@ -78,8 +78,8 @@ async function mockApi(page) {
         data: {
           ...foods[0],
           fabushijian: '2026-11-09 10:00:00',
-          shangpusuozaidi: '宿舍楼下'
-        }
+          shangpusuozaidi: '宿舍楼下',
+        },
       })
     }
 
@@ -106,7 +106,9 @@ test.beforeEach(async ({ page }) => {
 })
 
 test('restores list filters and view from the URL', async ({ page }) => {
-  await page.goto('/#/front/meishijianshang?keyword=%E9%9D%A2&category=%E5%B0%8F%E5%90%83&page=2&view=list')
+  await page.goto(
+    '/#/front/meishijianshang?keyword=%E9%9D%A2&category=%E5%B0%8F%E5%90%83&page=2&view=list',
+  )
 
   await expect(page.locator('.search-input')).toHaveValue('面')
   await expect(page.locator('.chip.is-active')).toHaveText('小吃')
@@ -142,8 +144,8 @@ test('ignores an older search response that resolves late', async ({ page }) => 
         code: 0,
         data: {
           list: [{ ...foods[0], id: 91, meishimingcheng: '旧结果' }],
-          total: 1
-        }
+          total: 1,
+        },
       })
     }
 
@@ -152,8 +154,8 @@ test('ignores an older search response that resolves late', async ({ page }) => 
         code: 0,
         data: {
           list: [{ ...foods[1], id: 92, meishimingcheng: '新结果' }],
-          total: 1
-        }
+          total: 1,
+        },
       })
     }
 
@@ -163,8 +165,10 @@ test('ignores an older search response that resolves late', async ({ page }) => 
   await page.goto('/#/front/meishijianshang')
   const oldRequest = page.waitForRequest((request) => {
     const url = new URL(request.url())
-    return url.pathname.endsWith('/meishijianshang/list') &&
+    return (
+      url.pathname.endsWith('/meishijianshang/list') &&
       url.searchParams.get('meishimingcheng') === '旧'
+    )
   })
 
   await page.locator('.search-input').fill('旧')
@@ -192,9 +196,9 @@ test('rolls back collection state when the save request fails', async ({ page })
         ...foods[0],
         id: 22,
         yonghuming: '用户2',
-        fabushijian: '2026-11-09 10:00:00'
-      }
-    })
+        fabushijian: '2026-11-09 10:00:00',
+      },
+    }),
   )
 
   let releaseSave
@@ -229,7 +233,7 @@ test('restores the list scroll position after returning from detail', async ({ p
   const longList = Array.from({ length: 12 }, (_, index) => ({
     ...foods[index % foods.length],
     id: 100 + index,
-    meishimingcheng: `校园美食 ${index + 1}`
+    meishimingcheng: `校园美食 ${index + 1}`,
   }))
 
   await page.route('**/api/meishijianshang/list**', async (route) => {
@@ -237,7 +241,7 @@ test('restores the list scroll position after returning from detail', async ({ p
     if (url.searchParams.get('limit') === '1000') return route.fallback()
     await fulfillJson(route, {
       code: 0,
-      data: { list: longList, total: longList.length }
+      data: { list: longList, total: longList.length },
     })
   })
 
@@ -259,7 +263,7 @@ test('returns via the in-page back link keeping filter, view and scroll', async 
   const longList = Array.from({ length: 12 }, (_, index) => ({
     ...foods[index % foods.length],
     id: 100 + index,
-    meishimingcheng: `校园美食 ${index + 1}`
+    meishimingcheng: `校园美食 ${index + 1}`,
   }))
 
   await page.route('**/api/meishijianshang/list**', async (route) => {
@@ -267,7 +271,7 @@ test('returns via the in-page back link keeping filter, view and scroll', async 
     if (url.searchParams.get('limit') === '1000') return route.fallback()
     await fulfillJson(route, {
       code: 0,
-      data: { list: longList, total: longList.length }
+      data: { list: longList, total: longList.length },
     })
   })
   await page.route('**/api/meishijianshang/info/**', async (route) => {
@@ -275,7 +279,7 @@ test('returns via the in-page back link keeping filter, view and scroll', async 
     const item = longList.find((food) => food.id === id) || longList[0]
     await fulfillJson(route, {
       code: 0,
-      data: { ...item, fabushijian: '2026-11-09 10:00:00', shangpusuozaidi: '宿舍楼下' }
+      data: { ...item, fabushijian: '2026-11-09 10:00:00', shangpusuozaidi: '宿舍楼下' },
     })
   })
 
@@ -329,11 +333,13 @@ test('keeps the mobile list free of horizontal overflow', async ({ page }) => {
           className: String(element.className || '').slice(0, 80),
           left: Math.round(rect.left),
           right: Math.round(rect.right),
-          width: Math.round(rect.width)
+          width: Math.round(rect.width),
         }
       })
       .filter((item) => item.right > window.innerWidth + 1 || item.width > window.innerWidth + 1)
-      .slice(0, 12)
+      .slice(0, 12),
   }))
-  expect(layout.scrollWidth, JSON.stringify(layout.offenders)).toBeLessThanOrEqual(layout.clientWidth + 1)
+  expect(layout.scrollWidth, JSON.stringify(layout.offenders)).toBeLessThanOrEqual(
+    layout.clientWidth + 1,
+  )
 })

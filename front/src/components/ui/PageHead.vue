@@ -23,8 +23,8 @@ export default {
     eyebrow: { type: String, default: '' },
     title: { type: String, default: '' },
     lead: { type: String, default: '' },
-    dark: { type: Boolean, default: false }
-  }
+    dark: { type: Boolean, default: false },
+  },
 }
 </script>
 
@@ -41,13 +41,14 @@ export default {
     font-family: var(--font-display);
     font-size: var(--fs-eyebrow);
     font-weight: 600;
-    letter-spacing: .18em;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--accent);
 
     .dot {
       display: inline-block;
-      width: 6px; height: 6px;
+      width: 6px;
+      height: 6px;
       border-radius: var(--r-pill);
       background: var(--accent);
     }
@@ -60,8 +61,8 @@ export default {
     font-weight: 600;
     font-size: var(--fs-h1);
     line-height: 1.08;
-    letter-spacing: -.01em;
-    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'opsz' 96;
   }
 
   .lead {
@@ -80,13 +81,22 @@ export default {
   }
 
   &.is-dark {
-    .title, .lead { color: #fbf7f0; }
-    .lead { color: rgba(251, 247, 240, .72); }
+    .title,
+    .lead {
+      color: #fbf7f0;
+    }
+    .lead {
+      color: rgba(251, 247, 240, 0.72);
+    }
   }
 }
 
 @media (max-width: 720px) {
-  .page-head .title { font-size: 32px; }
-  .page-head .lead { font-size: 16px; }
+  .page-head .title {
+    font-size: 32px;
+  }
+  .page-head .lead {
+    font-size: 16px;
+  }
 }
 </style>

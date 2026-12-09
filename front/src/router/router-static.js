@@ -22,117 +22,127 @@ const discussmeishijianshang = () => import('@/views/modules/discussmeishijiansh
 const config = () => import('@/views/modules/config/list')
 const ReviewCenter = () => import('@/views/ReviewCenter')
 
-
 //2.配置路由   注意：名字
-const routes = [{
+const routes = [
+  {
     path: '/index',
     name: 'index',
     component: Index,
     meta: { requiresAdmin: true },
-    children: [{
-      // 空字符串表示默认子路由，匹配 /index 本身
-      path: '',
-      name: 'home',
-      component: Home,
-      meta: {icon:'', title:'center'}
-    }, {
-      path: '/updatePassword',
-      name: '修改密码',
-      component: UpdatePassword,
-      meta: {icon:'', title:'updatePassword'}
-    }, {
-      path: '/center',
-      name: '个人信息',
-      component: center,
-      meta: {icon:'', title:'center'}
-    }
-          ,{
-	path: '/meishijianshang',
+    children: [
+      {
+        // 空字符串表示默认子路由，匹配 /index 本身
+        path: '',
+        name: 'home',
+        component: Home,
+        meta: { icon: '', title: 'center' },
+      },
+      {
+        path: '/updatePassword',
+        name: '修改密码',
+        component: UpdatePassword,
+        meta: { icon: '', title: 'updatePassword' },
+      },
+      {
+        path: '/center',
+        name: '个人信息',
+        component: center,
+        meta: { icon: '', title: 'center' },
+      },
+      {
+        path: '/meishijianshang',
         name: '美食鉴赏',
-        component: meishijianshang
-      }
-          ,{
-	path: '/yonghu',
+        component: meishijianshang,
+      },
+      {
+        path: '/yonghu',
         name: '用户',
-        component: yonghu
-      }
-          ,{
-	path: '/discussmeishijianshang',
+        component: yonghu,
+      },
+      {
+        path: '/discussmeishijianshang',
         name: '美食鉴赏评论',
-        component: discussmeishijianshang
-      }
-          ,{
-	path: '/config',
+        component: discussmeishijianshang,
+      },
+      {
+        path: '/config',
         name: '轮播图管理',
-        component: config
-      }
-          ,{
-	path: '/review',
+        component: config,
+      },
+      {
+        path: '/review',
         name: '内容审核',
-        component: ReviewCenter
-      }
-        ]
+        component: ReviewCenter,
+      },
+    ],
   },
   {
     path: '/login',
     name: 'login',
     component: Login,
-    meta: {icon:'', title:'login'}
+    meta: { icon: '', title: 'login' },
   },
   {
     path: '/register',
     name: 'register',
     component: register,
-    meta: {icon:'', title:'register'}
+    meta: { icon: '', title: 'register' },
   },
   /* ========= 前台路由（游客/普通用户都可访问） ========= */
   {
     path: '/front',
     component: FrontLayout,
-    children: [{
-      path: '',
-      name: 'frontHome',
-      component: FrontHome
-    }, {
-      path: 'meishijianshang',
-      name: 'frontMeishijianshang',
-      component: FrontMeishijianshang
-    }, {
-      path: 'meishijianshang/detail',
-      name: 'frontMeishijianshangDetail',
-      component: FrontDetail
-    }, {
-      path: 'wodehaoyou',
-      name: 'frontWodehaoyou',
-      meta: { requiresUser: true },
-      component: FrontWodehaoyou
-    }, {
-      path: 'storeup',
-      name: 'frontStoreup',
-      meta: { requiresUser: true },
-      component: FrontStoreup
-    }, {
-      path: 'submissions',
-      name: 'frontSubmissions',
-      meta: { requiresUser: true },
-      component: FrontSubmission
-    }]
+    children: [
+      {
+        path: '',
+        name: 'frontHome',
+        component: FrontHome,
+      },
+      {
+        path: 'meishijianshang',
+        name: 'frontMeishijianshang',
+        component: FrontMeishijianshang,
+      },
+      {
+        path: 'meishijianshang/detail',
+        name: 'frontMeishijianshangDetail',
+        component: FrontDetail,
+      },
+      {
+        path: 'wodehaoyou',
+        name: 'frontWodehaoyou',
+        meta: { requiresUser: true },
+        component: FrontWodehaoyou,
+      },
+      {
+        path: 'storeup',
+        name: 'frontStoreup',
+        meta: { requiresUser: true },
+        component: FrontStoreup,
+      },
+      {
+        path: 'submissions',
+        name: 'frontSubmissions',
+        meta: { requiresUser: true },
+        component: FrontSubmission,
+      },
+    ],
   },
   {
     path: '/',
     name: 'default',
-    redirect: '/front'
-  }, /*默认跳转路由*/
+    redirect: '/front',
+  } /*默认跳转路由*/,
   {
     path: '/:pathMatch(.*)*',
     name: '404',
-    component: NotFound
-  }
+    component: NotFound,
+  },
 ]
 //3.实例化VueRouter  注意：名字
 const router = createRouter({
   history: createWebHashHistory(),
-  routes // （缩写）相当于 routes: routes
+  routes, // （缩写）相当于 routes: routes
 })
 
 export default router

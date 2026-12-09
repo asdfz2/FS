@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 const httpMock = vi.hoisted(() => vi.fn())
 
 vi.mock('@/utils/http', () => ({
-  default: httpMock
+  default: httpMock,
 }))
 
 import { useFoodList } from '@/composables/useFoodList'
@@ -16,9 +16,9 @@ describe('useFoodList', () => {
         code: 0,
         data: {
           list: [{ id: 1, meishimingcheng: '牛肉面' }],
-          total: 1
-        }
-      }
+          total: 1,
+        },
+      },
     })
   })
 
@@ -30,8 +30,8 @@ describe('useFoodList', () => {
     expect(httpMock).toHaveBeenCalledWith(
       expect.objectContaining({
         url: 'meishijianshang/list?page=1&limit=6',
-        method: 'get'
-      })
+        method: 'get',
+      }),
     )
     expect(foodList.dataList.value).toHaveLength(1)
     expect(foodList.limit).toBe(6)
@@ -67,9 +67,9 @@ describe('useFoodList', () => {
         code: 0,
         data: {
           list: [{ id: 2, meishimingcheng: '最新结果' }],
-          total: 1
-        }
-      }
+          total: 1,
+        },
+      },
     })
     await foodList.getDataList()
 
@@ -79,9 +79,9 @@ describe('useFoodList', () => {
         code: 0,
         data: {
           list: [{ id: 1, meishimingcheng: '过期结果' }],
-          total: 1
-        }
-      }
+          total: 1,
+        },
+      },
     })
     await firstRequest
 

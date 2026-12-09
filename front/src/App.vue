@@ -6,8 +6,8 @@
 
 <script>
 export default {
-  name: "app",
-};
+  name: 'app',
+}
 </script>
 
 <style lang="scss">
@@ -32,5 +32,7 @@ body {
 }
 
 /* 让任何 el-image 的占位也走 token 调色 */
-.el-image__placeholder { background: var(--paper-2); }
+.el-image__placeholder {
+  background: var(--paper-2);
+}
 </style>

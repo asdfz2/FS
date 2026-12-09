@@ -23,7 +23,7 @@ export function useFoodList({ limit = 9, withCategories = false } = {}) {
       const { data } = await http({ url: 'meishijianshang/list?page=1&limit=1000', method: 'get' })
       if (data?.code === 0) {
         const set = new Set()
-        ;(data.data.list || []).forEach(it => {
+        ;(data.data.list || []).forEach((it) => {
           if (it.meishileibie) set.add(String(it.meishileibie))
         })
         categories.value = Array.from(set)
@@ -112,6 +112,6 @@ export function useFoodList({ limit = 9, withCategories = false } = {}) {
     setCategory,
     loadCategories,
     applyQueryState,
-    abortPending
+    abortPending,
   }
 }

@@ -174,7 +174,11 @@ describe('food interactions', () => {
   })
 
   it('rejects external or self-referential returnTo values', async () => {
-    for (const returnTo of ['https://evil.example/phish', '//evil.example/front/', '/front/meishijianshang/detail?id=9']) {
+    for (const returnTo of [
+      'https://evil.example/phish',
+      '//evil.example/front/',
+      '/front/meishijianshang/detail?id=9',
+    ]) {
       const { wrapper } = mountDetail()
       wrapper.vm.$route.query.returnTo = returnTo
       wrapper.vm.detailData = { id: 22, meishileibie: '甜品' }

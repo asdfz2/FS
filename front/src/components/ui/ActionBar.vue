@@ -8,8 +8,8 @@
 export default {
   name: 'ActionBar',
   props: {
-    stacked: { type: Boolean, default: false }
-  }
+    stacked: { type: Boolean, default: false },
+  },
 }
 </script>
 

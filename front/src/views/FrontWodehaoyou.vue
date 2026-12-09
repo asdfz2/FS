@@ -1,10 +1,6 @@
 <template>
   <PageShell>
-    <PageHead
-      eyebrow="FRIENDS"
-      title="我的吃货圈"
-      lead="在这里一起找好吃的人。"
-    />
+    <PageHead eyebrow="FRIENDS" title="我的吃货圈" lead="在这里一起找好吃的人。" />
 
     <div v-if="loading" class="grid">
       <div v-for="i in 4" :key="i" class="card card--skeleton">
@@ -14,12 +10,7 @@
       </div>
     </div>
 
-    <el-result
-      v-else-if="loadError"
-      icon="warning"
-      :title="errorTitle"
-      :sub-title="errorSub"
-    >
+    <el-result v-else-if="loadError" icon="warning" :title="errorTitle" :sub-title="errorSub">
       <template #extra>
         <button class="btn-text" @click="getList">重试</button>
       </template>
@@ -42,18 +33,11 @@
             </p>
           </div>
           <div class="card-actions">
-            <button class="btn-text btn-text--danger" @click="deleteFriend(item.id)">
-              移除
-            </button>
+            <button class="btn-text btn-text--danger" @click="deleteFriend(item.id)">移除</button>
           </div>
         </article>
       </div>
-      <EmptyState
-        v-else
-        :eyebrow="empty.eyebrow"
-        :title="empty.title"
-        :message="empty.message"
-      >
+      <EmptyState v-else :eyebrow="empty.eyebrow" :title="empty.title" :message="empty.message">
         <template #action>
           <button class="btn-text" @click="$router.push('/front/meishijianshang')">
             去发现 <ui-icon name="arrow_right" :size="14" />
@@ -74,11 +58,19 @@ import { c } from '@/utils/copy'
 
 export default {
   components: { PageHead, PageShell, EmptyState, UiIcon },
-  data() { return { dataList: [], loading: true, loadError: false } },
+  data() {
+    return { dataList: [], loading: true, loadError: false }
+  },
   computed: {
-    empty() { return c('empty.friends') },
-    errorTitle() { return c('error.load').split(' — ')[0] },
-    errorSub()  { return c('error.load').split(' — ')[1] }
+    empty() {
+      return c('empty.friends')
+    },
+    errorTitle() {
+      return c('error.load').split(' — ')[0]
+    },
+    errorSub() {
+      return c('error.load').split(' — ')[1]
+    },
   },
   mounted() {
     if (!this.$storage.get('Token')) {
@@ -97,21 +89,32 @@ export default {
           if (data && data.code === 0) this.dataList = data.data.list || []
           else this.loadError = true
         })
-        .catch(() => { this.loadError = true })
-        .finally(() => { this.loading = false })
+        .catch(() => {
+          this.loadError = true
+        })
+        .finally(() => {
+          this.loading = false
+        })
     },
     deleteFriend(id) {
-      this.$confirm('确定移除该好友？', '提示', { type: 'warning' }).then(() => {
-        return this.$http({ url: 'wodehaoyou/delete', method: 'post', data: [id] })
-      }).then(({ data }) => {
-        if (data && data.code === 0) {
-          this.$message.success('已移除')
-          this.getList()
-        }
-      }).catch(() => {})
+      this.$confirm('确定移除该好友？', '提示', { type: 'warning' })
+        .then(() => {
+          return this.$http({ url: 'wodehaoyou/delete', method: 'post', data: [id] })
+        })
+        .then(({ data }) => {
+          if (data && data.code === 0) {
+            this.$message.success('已移除')
+            this.getList()
+          }
+        })
+        .catch(() => {})
     },
-    avatarText(value) { return String(value || '友').slice(0, 1).toUpperCase() }
-  }
+    avatarText(value) {
+      return String(value || '友')
+        .slice(0, 1)
+        .toUpperCase()
+    },
+  },
 }
 </script>
 
@@ -130,31 +133,55 @@ export default {
   border: 0;
   border-radius: var(--r-2);
   box-shadow: var(--shadow-1);
-  transition: box-shadow .2s ease, transform .2s ease;
-  &:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
+  transition:
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+  &:hover {
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
 }
-.card-head { display: flex; align-items: center; gap: 14px; }
+.card-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
 .avatar {
-  flex: 0 0 56px; width: 56px; height: 56px;
-  display: flex; align-items: center; justify-content: center;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: 50%;
   background: var(--ink);
   color: var(--accent);
   font-family: var(--font-display);
-  font-weight: 700; font-size: 22px;
-  letter-spacing: -.02em;
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: -0.02em;
 }
-.card-id { flex: 1; min-width: 0; }
+.card-id {
+  flex: 1;
+  min-width: 0;
+}
 .card-name {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 20px; font-weight: 600;
-  letter-spacing: -.005em;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
 }
-.card-sub { margin: 2px 0 0; color: var(--ink-soft); font-size: 13px; }
+.card-sub {
+  margin: 2px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+}
 
-.card-body { padding: 0; }
+.card-body {
+  padding: 0;
+}
 .card-meta {
   margin: 0;
   display: flex;
@@ -164,47 +191,86 @@ export default {
   border-top: 1px solid var(--rule);
   .meta-label {
     font-family: var(--font-display);
-    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
     color: var(--ink-mute);
   }
-  .meta-value { color: var(--ink); font-size: 13px; }
+  .meta-value {
+    color: var(--ink);
+    font-size: 13px;
+  }
 }
 
-.card-actions { display: flex; justify-content: flex-end; }
+.card-actions {
+  display: flex;
+  justify-content: flex-end;
+}
 .btn-text {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 4px 0;
-  background: transparent; border: 0;
+  background: transparent;
+  border: 0;
   color: var(--ink);
   font-family: var(--font-display);
-  font-size: 12px; font-weight: 600;
-  letter-spacing: .12em; text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   border-bottom: 1px solid var(--ink);
   cursor: pointer;
-  &:hover { color: var(--accent); border-bottom-color: var(--accent); }
-  &--danger { color: var(--ink-mute); border-bottom-color: var(--rule); &:hover { color: var(--err); border-bottom-color: var(--err); } }
+  &:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  &--danger {
+    color: var(--ink-mute);
+    border-bottom-color: var(--rule);
+    &:hover {
+      color: var(--err);
+      border-bottom-color: var(--err);
+    }
+  }
 }
 
-.card--skeleton { box-shadow: none; pointer-events: none; }
+.card--skeleton {
+  box-shadow: none;
+  pointer-events: none;
+}
 .skeleton-avatar {
-  width: 56px; height: 56px; border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
   background: var(--paper-3);
-  background-image: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
 }
 .skeleton-line {
-  height: 12px; border-radius: 4px;
+  height: 12px;
+  border-radius: 4px;
   background: var(--paper-3);
-  background-image: linear-gradient(90deg, transparent, rgba(255,255,255,.45), transparent);
+  background-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
   background-size: 200% 100%;
   animation: shimmer 1.4s infinite linear;
-  & + .skeleton-line { margin-top: 8px; }
+  & + .skeleton-line {
+    margin-top: 8px;
+  }
 }
 @keyframes shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
 }
 
-@media (max-width: 720px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 </style>

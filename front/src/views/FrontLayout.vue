@@ -9,11 +9,36 @@
         </router-link>
 
         <nav class="nav" aria-label="前台导航">
-          <router-link to="/front" class="nav-item" :class="{active: isActive('/front', true)}">首页</router-link>
-          <router-link to="/front/meishijianshang" class="nav-item" :class="{active: isActive('/front/meishijianshang')}">美食鉴赏</router-link>
-          <router-link v-if="isUser" to="/front/submissions" class="nav-item" :class="{active: isActive('/front/submissions')}">投稿中心</router-link>
-          <router-link v-if="isUser" to="/front/wodehaoyou" class="nav-item" :class="{active: isActive('/front/wodehaoyou')}">我的好友</router-link>
-          <router-link v-if="isUser" to="/front/storeup" class="nav-item" :class="{active: isActive('/front/storeup')}">我的收藏</router-link>
+          <router-link to="/front" class="nav-item" :class="{ active: isActive('/front', true) }"
+            >首页</router-link
+          >
+          <router-link
+            to="/front/meishijianshang"
+            class="nav-item"
+            :class="{ active: isActive('/front/meishijianshang') }"
+            >美食鉴赏</router-link
+          >
+          <router-link
+            v-if="isUser"
+            to="/front/submissions"
+            class="nav-item"
+            :class="{ active: isActive('/front/submissions') }"
+            >投稿中心</router-link
+          >
+          <router-link
+            v-if="isUser"
+            to="/front/wodehaoyou"
+            class="nav-item"
+            :class="{ active: isActive('/front/wodehaoyou') }"
+            >我的好友</router-link
+          >
+          <router-link
+            v-if="isUser"
+            to="/front/storeup"
+            class="nav-item"
+            :class="{ active: isActive('/front/storeup') }"
+            >我的收藏</router-link
+          >
           <router-link to="/index" class="nav-item" v-if="isAdmin">后台管理</router-link>
         </nav>
 
@@ -39,7 +64,7 @@
             DISCOVER · 校园周边美食
           </p>
           <h1 class="hero-title">
-            在校门口，<br>
+            在校门口，<br />
             吃点<span class="ink-accent">好的</span>。
           </h1>
           <p class="hero-lead">
@@ -51,12 +76,23 @@
               <ui-icon name="arrow_right" :size="14" />
             </button>
             <button v-if="!isLogin" class="btn-text" @click="goLogin">继续分享</button>
-            <button v-else class="btn-text" @click="$router.push('/front/submissions')">继续分享</button>
+            <button v-else class="btn-text" @click="$router.push('/front/submissions')">
+              继续分享
+            </button>
           </div>
           <dl class="hero-stats">
-            <div><dt>{{ stats.food }}</dt><dd>累计分享</dd></div>
-            <div><dt>{{ stats.view }}</dt><dd>浏览次数</dd></div>
-            <div><dt>{{ stats.friend }}</dt><dd>活跃同学</dd></div>
+            <div>
+              <dt>{{ stats.food }}</dt>
+              <dd>累计分享</dd>
+            </div>
+            <div>
+              <dt>{{ stats.view }}</dt>
+              <dd>浏览次数</dd>
+            </div>
+            <div>
+              <dt>{{ stats.friend }}</dt>
+              <dd>注册用户</dd>
+            </div>
           </dl>
         </div>
 
@@ -86,9 +122,13 @@
         <nav class="footer-nav" aria-label="底部导航">
           <router-link to="/front" class="footer-link">首页</router-link>
           <router-link to="/front/meishijianshang" class="footer-link">美食鉴赏</router-link>
-          <router-link v-if="isUser" to="/front/submissions" class="footer-link">投稿中心</router-link>
+          <router-link v-if="isUser" to="/front/submissions" class="footer-link"
+            >投稿中心</router-link
+          >
           <router-link v-if="isUser" to="/front/storeup" class="footer-link">我的收藏</router-link>
-          <router-link v-if="isUser" to="/front/wodehaoyou" class="footer-link">我的好友</router-link>
+          <router-link v-if="isUser" to="/front/wodehaoyou" class="footer-link"
+            >我的好友</router-link
+          >
         </nav>
         <div class="footer-meta">
           <p>© 2026 校园周边美食分享</p>
@@ -111,16 +151,22 @@ export default {
       role: '',
       userName: '',
       swiperList: [],
-      stats: { food: '—', view: '—', friend: '—' }
+      stats: { food: '—', view: '—', friend: '—' },
     }
   },
   computed: {
-    isAdmin() { return this.isLogin && this.role === '管理员' },
-    isUser() { return this.isLogin && this.role === '用户' },
+    isAdmin() {
+      return this.isLogin && this.role === '管理员'
+    },
+    isUser() {
+      return this.isLogin && this.role === '用户'
+    },
     heroImageStyle() {
       const url = this.swiperList[0]?.value ? resolveUploadUrl(this.swiperList[0].value) : ''
       return {
-        backgroundImage: url ? `linear-gradient(rgba(22,20,19,.35), rgba(22,20,19,.55)), url(${url})` : 'linear-gradient(135deg, #2a2520 0%, #161413 100%)'
+        backgroundImage: url
+          ? `linear-gradient(rgba(22,20,19,.35), rgba(22,20,19,.55)), url(${url})`
+          : 'linear-gradient(135deg, #2a2520 0%, #161413 100%)',
       }
     },
     heroEyebrow() {
@@ -128,7 +174,7 @@ export default {
     },
     heroTitle() {
       return this.swiperList[0]?.name ? '这张图来自同学上传' : '校园周边的味道'
-    }
+    },
   },
   mounted() {
     this.checkLogin()
@@ -147,17 +193,19 @@ export default {
       this.userName = this.$storage.get('adminName') || ''
     },
     getSwiper() {
-      this.$http({ url: 'config/list', method: 'get' }).then(({ data }) => {
-        if (data && data.code === 0) this.swiperList = data.data.list || []
-      }).catch(() => {})
+      this.$http({ url: 'config/list', method: 'get' })
+        .then(({ data }) => {
+          if (data && data.code === 0) this.swiperList = data.data.list || []
+        })
+        .catch(() => {})
     },
     async loadStats() {
-      const tasks = [
-        this.countOf('meishijianshang', 'food'),
-        this.countOf('yonghu', 'friend')
-      ]
+      const tasks = [this.countOf('meishijianshang', 'food'), this.countOf('yonghu', 'friend')]
       try {
-        const { data } = await this.$http({ url: 'meishijianshang/list?page=1&limit=1000', method: 'get' })
+        const { data } = await this.$http({
+          url: 'meishijianshang/list?page=1&limit=1000',
+          method: 'get',
+        })
         if (data?.code === 0) {
           const total = (data.data?.list || []).reduce((s, x) => s + (Number(x.clicknum) || 0), 0)
           this.stats.view = total.toLocaleString()
@@ -171,8 +219,12 @@ export default {
         if (data?.code === 0) this.stats[key] = (data.data?.total ?? 0).toLocaleString()
       } catch {}
     },
-    goLogin() { this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } }) },
-    goRegister() { this.$router.push('/register') },
+    goLogin() {
+      this.$router.push({ path: '/login', query: { redirect: this.$route.fullPath } })
+    },
+    goRegister() {
+      this.$router.push('/register')
+    },
     logout() {
       this.$storage.remove('Token')
       this.$storage.remove('role')
@@ -180,8 +232,8 @@ export default {
       this.$storage.remove('sessionTable')
       this.isLogin = false
       this.$router.push('/front')
-    }
-  }
+    },
+  },
 }
 </script>
 
@@ -195,7 +247,9 @@ export default {
 
 .front-header {
   position: sticky;
-  top: 0; left: 0; right: 0;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 50;
   background: var(--paper);
   border-bottom: 1px solid var(--rule);
@@ -220,37 +274,63 @@ export default {
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 26px;
-  letter-spacing: -.02em;
-  font-variation-settings: "opsz" 96;
-  .dot { color: var(--accent); }
+  letter-spacing: -0.02em;
+  font-variation-settings: 'opsz' 96;
+  .dot {
+    color: var(--accent);
+  }
 }
 .brand-name {
   font-size: 13px;
   color: var(--ink-soft);
 }
 
-.nav { display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
   .nav-item {
     position: relative;
     color: var(--ink-soft);
     text-decoration: none;
     padding: 10px 14px;
     font-size: 15px;
-    transition: color .15s ease;
-    &:hover { color: var(--ink); }
-    &.active { color: var(--ink); font-weight: 600; }
+    transition: color 0.15s ease;
+    &:hover {
+      color: var(--ink);
+    }
+    &.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
     &.active::after {
       content: '';
       position: absolute;
-      left: 14px; right: 14px; bottom: 4px;
+      left: 14px;
+      right: 14px;
+      bottom: 4px;
       height: 2px;
       background: var(--accent);
     }
   }
 }
-.user-area { display: flex; align-items: center; gap: 14px; white-space: nowrap; }
-.username { font-size: 13px; color: var(--ink-soft); }
+.user-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.username {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
 .link-btn {
   padding: 6px 0;
   background: transparent;
@@ -259,10 +339,21 @@ export default {
   font-size: 14px;
   cursor: pointer;
   border-bottom: 1px solid transparent;
-  transition: color .15s ease, border-color .15s ease;
-  &:hover { color: var(--ink); border-bottom-color: var(--ink); }
-  &--accent { color: var(--accent); border-bottom-color: var(--accent); }
-  &--accent:hover { color: var(--accent-2); border-bottom-color: var(--accent-2); }
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+  &:hover {
+    color: var(--ink);
+    border-bottom-color: var(--ink);
+  }
+  &--accent {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  &--accent:hover {
+    color: var(--accent-2);
+    border-bottom-color: var(--accent-2);
+  }
 }
 
 // —— Hero ——
@@ -287,10 +378,15 @@ export default {
   font-family: var(--font-display);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: .18em;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--accent);
-  .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--accent); }
+  .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--accent);
+  }
 }
 .hero-title {
   margin: 0 0 22px;
@@ -298,10 +394,13 @@ export default {
   font-weight: 600;
   font-size: clamp(40px, 6vw, 72px);
   line-height: 1.02;
-  letter-spacing: -.02em;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  font-variation-settings: "opsz" 144;
-  .ink-accent { color: var(--accent); font-style: italic; }
+  font-variation-settings: 'opsz' 144;
+  .ink-accent {
+    color: var(--accent);
+    font-style: italic;
+  }
 }
 .hero-lead {
   max-width: 46ch;
@@ -310,7 +409,12 @@ export default {
   font-size: 17px;
   line-height: 1.6;
 }
-.hero-actions { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: center;
+}
 .btn-primary {
   display: inline-flex;
   align-items: center;
@@ -323,12 +427,18 @@ export default {
   font-family: var(--font-display);
   font-size: 13px;
   font-weight: 600;
-  letter-spacing: .12em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color .15s ease, transform .12s ease;
-  &:hover { background: #2a2520; }
-  &:active { transform: translateY(1px); }
+  transition:
+    background-color 0.15s ease,
+    transform 0.12s ease;
+  &:hover {
+    background: #2a2520;
+  }
+  &:active {
+    transform: translateY(1px);
+  }
 }
 .btn-text {
   display: inline-flex;
@@ -341,12 +451,17 @@ export default {
   font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   border-bottom: 1px solid var(--ink);
   cursor: pointer;
-  transition: color .15s ease, border-color .15s ease;
-  &:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+  &:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
 }
 .hero-stats {
   display: flex;
@@ -354,20 +469,24 @@ export default {
   margin: 40px 0 0;
   padding-top: 24px;
   border-top: 1px solid var(--rule);
-  div { display: flex; flex-direction: column; gap: 4px; }
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
   dt {
     font-family: var(--font-display);
     font-weight: 600;
     font-size: 28px;
     color: var(--ink);
-    letter-spacing: -.01em;
-    font-variation-settings: "opsz" 96;
+    letter-spacing: -0.01em;
+    font-variation-settings: 'opsz' 96;
   }
   dd {
     margin: 0;
     font-family: var(--font-display);
     font-size: 11px;
-    letter-spacing: .16em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--ink-mute);
   }
@@ -389,15 +508,21 @@ export default {
   display: flex;
   align-items: flex-end;
   padding: 28px;
-  background: linear-gradient(180deg, transparent 50%, rgba(22,20,19,.65) 100%);
+  background: linear-gradient(180deg, transparent 50%, rgba(22, 20, 19, 0.65) 100%);
 }
-.hero-image-caption { margin: 0; display: flex; flex-direction: column; gap: 4px; color: #fbf7f0; }
+.hero-image-caption {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: #fbf7f0;
+}
 .caption-eyebrow {
   font-family: var(--font-display);
   font-size: 10px;
-  letter-spacing: .22em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: rgba(251, 247, 240, .65);
+  color: rgba(251, 247, 240, 0.65);
 }
 .caption-title {
   font-family: var(--font-display);
@@ -416,7 +541,7 @@ export default {
 // —— Footer ——
 .front-footer {
   background: var(--ink);
-  color: rgba(251, 247, 240, .72);
+  color: rgba(251, 247, 240, 0.72);
   padding: 56px var(--gutter) 40px;
 }
 .footer-inner {
@@ -431,35 +556,68 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  .wordmark { color: #fbf7f0; font-size: 32px; }
+  .wordmark {
+    color: #fbf7f0;
+    font-size: 32px;
+  }
 }
-.footer-tag { margin: 0; color: rgba(251, 247, 240, .55); font-size: 13px; }
-.footer-nav { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+.footer-tag {
+  margin: 0;
+  color: rgba(251, 247, 240, 0.55);
+  font-size: 13px;
+}
+.footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+}
 .footer-link {
   font-family: var(--font-display);
   font-size: 11px;
-  letter-spacing: .16em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(251, 247, 240, .72);
+  color: rgba(251, 247, 240, 0.72);
   text-decoration: none;
   padding-bottom: 2px;
   border-bottom: 1px solid transparent;
-  &:hover { color: #fbf7f0; border-bottom-color: var(--accent); }
+  &:hover {
+    color: #fbf7f0;
+    border-bottom-color: var(--accent);
+  }
 }
 .footer-meta {
   text-align: right;
-  p { margin: 0; font-size: 12px; }
-  .muted { color: rgba(251, 247, 240, .45); margin-top: 4px; font-style: italic; }
+  p {
+    margin: 0;
+    font-size: 12px;
+  }
+  .muted {
+    color: rgba(251, 247, 240, 0.45);
+    margin-top: 4px;
+    font-style: italic;
+  }
 }
 
 @media (max-width: 980px) {
-  .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 40px 16px 48px; }
-  .hero-image { aspect-ratio: 16 / 10; }
-  .footer-inner { grid-template-columns: minmax(0, 1fr); }
-  .footer-meta { text-align: left; }
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 40px 16px 48px;
+  }
+  .hero-image {
+    aspect-ratio: 16 / 10;
+  }
+  .footer-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .footer-meta {
+    text-align: left;
+  }
 }
 @media (max-width: 720px) {
-  .front-layout { --header-h: 60px; }
+  .front-layout {
+    --header-h: 60px;
+  }
   .header-inner {
     height: auto;
     min-height: var(--header-h);
@@ -467,11 +625,25 @@ export default {
     padding: 10px 16px 0;
     gap: 0 12px;
   }
-  .brand-name { display: none; }
-  .user-area { margin-left: auto; }
-  .nav { order: 3; flex: 0 0 100%; padding: 4px 0 8px; }
-  .hero-title { font-size: 38px; }
-  .hero-stats { gap: 18px; }
-  .hero-stats dt { font-size: 22px; }
+  .brand-name {
+    display: none;
+  }
+  .user-area {
+    margin-left: auto;
+  }
+  .nav {
+    order: 3;
+    flex: 0 0 100%;
+    padding: 4px 0 8px;
+  }
+  .hero-title {
+    font-size: 38px;
+  }
+  .hero-stats {
+    gap: 18px;
+  }
+  .hero-stats dt {
+    font-size: 22px;
+  }
 }
 </style>
