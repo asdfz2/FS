@@ -220,8 +220,8 @@ onMounted(() => {
   }
   &.is-active {
     color: #fff;
-    background: var(--ink);
-    border-color: var(--ink);
+    background: var(--ink-fixed);
+    border-color: var(--ink-fixed);
   }
 }
 .view-toggle {

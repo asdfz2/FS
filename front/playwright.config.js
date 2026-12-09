@@ -27,7 +27,7 @@ export default defineConfig({
   },
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 4173',
-    url: `${baseURL}/#/front`,
+    url: `${baseURL}/front`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000
   }

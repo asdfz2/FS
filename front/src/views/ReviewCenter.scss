@@ -78,8 +78,8 @@
     color: var(--ink-soft);
     cursor: pointer;
     &.is-active {
-      background: var(--ink);
-      border-color: var(--ink);
+      background: var(--ink-fixed);
+      border-color: var(--ink-fixed);
       color: #fff;
     }
   }

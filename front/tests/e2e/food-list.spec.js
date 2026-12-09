@@ -96,8 +96,8 @@ async function mockApi(page) {
 }
 
 function hashQuery(url) {
-  const hash = new URL(url).hash
-  const query = hash.split('?')[1] || ''
+  const parsed = new URL(url)
+  const query = parsed.search.replace(/^\?/, '') || parsed.hash.split('?')[1] || ''
   return new URLSearchParams(query)
 }
 
@@ -107,7 +107,7 @@ test.beforeEach(async ({ page }) => {
 
 test('restores list filters and view from the URL', async ({ page }) => {
   await page.goto(
-    '/#/front/meishijianshang?keyword=%E9%9D%A2&category=%E5%B0%8F%E5%90%83&page=2&view=list',
+    '/front/meishijianshang?keyword=%E9%9D%A2&category=%E5%B0%8F%E5%90%83&page=2&view=list',
   )
 
   await expect(page.locator('.search-input')).toHaveValue('面')
@@ -118,7 +118,7 @@ test('restores list filters and view from the URL', async ({ page }) => {
 })
 
 test('syncs search, pagination and view changes to the URL', async ({ page }) => {
-  await page.goto('/#/front/meishijianshang')
+  await page.goto('/front/meishijianshang')
 
   await page.locator('.search-input').fill('牛肉')
   await page.getByRole('button', { name: '搜索' }).click()
@@ -162,7 +162,7 @@ test('ignores an older search response that resolves late', async ({ page }) => 
     return route.fallback()
   })
 
-  await page.goto('/#/front/meishijianshang')
+  await page.goto('/front/meishijianshang')
   const oldRequest = page.waitForRequest((request) => {
     const url = new URL(request.url())
     return (
@@ -216,7 +216,7 @@ test('rolls back collection state when the save request fails', async ({ page })
     await fulfillJson(route, { code: 500, msg: '模拟收藏失败' })
   })
 
-  await page.goto('/#/front/meishijianshang/detail?id=22')
+  await page.goto('/front/meishijianshang/detail?id=22')
   const collectButton = page.getByLabel('收藏')
   await expect(collectButton).toBeVisible()
 
@@ -245,13 +245,13 @@ test('restores the list scroll position after returning from detail', async ({ p
     })
   })
 
-  await page.goto('/#/front/meishijianshang?view=list')
+  await page.goto('/front/meishijianshang?view=list')
   await expect(page.locator('.food-card')).toHaveCount(12)
   await page.evaluate(() => window.scrollTo(0, 900))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600)
 
   await page.locator('.image-button').nth(8).click()
-  await expect.poll(() => new URL(page.url()).hash).toContain('/detail')
+  await expect.poll(() => new URL(page.url()).pathname).toContain('/detail')
   await page.goBack()
 
   await expect.poll(() => hashQuery(page.url()).get('view')).toBe('list')
@@ -283,7 +283,7 @@ test('returns via the in-page back link keeping filter, view and scroll', async 
     })
   })
 
-  await page.goto('/#/front/meishijianshang?view=list')
+  await page.goto('/front/meishijianshang?view=list')
   await expect(page.locator('.food-card')).toHaveCount(12)
   await page.evaluate(() => window.scrollTo(0, 900))
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(600)
@@ -300,26 +300,26 @@ test('returns via the in-page back link keeping filter, view and scroll', async 
 })
 
 test('falls back to the same-category list when opened directly', async ({ page }) => {
-  await page.goto('/#/front/meishijianshang/detail?id=21')
+  await page.goto('/front/meishijianshang/detail?id=21')
 
   const backLink = page.locator('.back-link')
   await expect(backLink).toBeVisible()
   await expect(backLink).toHaveText('返回列表')
 
   await backLink.click()
-  await expect.poll(() => new URL(page.url()).hash).toContain('/front/meishijianshang')
+  await expect.poll(() => new URL(page.url()).pathname).toContain('/front/meishijianshang')
   await expect.poll(() => hashQuery(page.url()).get('category')).toBe('小吃')
   await expect(page.locator('.chip.is-active')).toHaveText('小吃')
 })
 
 test('redirects anonymous users away from protected pages', async ({ page }) => {
-  await page.goto('/#/front/storeup')
-  await expect.poll(() => new URL(page.url()).hash).toContain('/login')
+  await page.goto('/front/storeup')
+  await expect.poll(() => new URL(page.url()).pathname).toContain('/login')
 })
 
 test('keeps the mobile list free of horizontal overflow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.goto('/#/front/meishijianshang')
+  await page.goto('/front/meishijianshang')
   await expect(page.locator('.food-card').first()).toBeVisible()
 
   const layout = await page.evaluate(() => ({

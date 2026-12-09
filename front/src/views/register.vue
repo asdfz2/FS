@@ -144,7 +144,7 @@ export default {
 }
 .brand-panel {
   position: relative;
-  background: var(--ink);
+  background: var(--ink-fixed);
   color: #fbf7f0;
   overflow: hidden;
 }
@@ -295,7 +295,7 @@ export default {
   width: 100%;
   margin-top: 8px;
   padding: 14px 22px;
-  background: var(--ink);
+  background: var(--ink-fixed);
   color: #fbf7f0;
   border: 0;
   border-radius: var(--r-1);

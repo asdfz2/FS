@@ -151,7 +151,7 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 10px 22px;
-  background: var(--ink);
+  background: var(--ink-fixed);
   color: #fbf7f0;
   border: 0;
   border-radius: var(--r-1);

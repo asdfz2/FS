@@ -132,7 +132,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 16px;
   padding: 22px 24px;
-  background: #fff;
+  background: var(--surface);
   border: 0;
   border-radius: var(--r-2);
   box-shadow: var(--shadow-1);

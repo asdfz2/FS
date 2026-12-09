@@ -165,7 +165,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: 50%;
   color: var(--ink-soft);
@@ -183,7 +183,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--ink);
+    background: var(--ink-fixed);
     color: #fbf7f0;
     border-radius: 999px;
     font-family: var(--font-display);
@@ -279,7 +279,7 @@
 .comment-input {
   width: 100%;
   padding: 14px 16px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--r-1);
   font-family: var(--font-body);
@@ -421,7 +421,7 @@
 .comment-reply {
   margin-top: 8px;
   padding: 8px 12px;
-  background: #fff;
+  background: var(--surface);
   border-left: 2px solid var(--accent);
   border-radius: 0 var(--r-1) var(--r-1) 0;
   color: var(--ink-soft);

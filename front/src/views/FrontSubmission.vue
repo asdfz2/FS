@@ -302,7 +302,7 @@ onMounted(() => {
 .editor-panel,
 .history-panel {
   padding: 28px;
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--rule);
   border-radius: var(--r-2);
 }
@@ -414,7 +414,7 @@ onMounted(() => {
   font-size: 11px;
   &.is-pending {
     color: var(--warn-deep);
-    background: #fff2d8;
+    background: var(--warn-soft);
   }
   &.is-approved {
     color: var(--ok);
@@ -437,7 +437,7 @@ onMounted(() => {
   margin: 10px 0;
   padding: 10px 12px;
   border-left: 2px solid var(--err);
-  background: #fff7f6;
+  background: var(--err-soft);
   color: var(--ink-soft);
   font-size: 13px;
   line-height: 1.6;

@@ -55,7 +55,7 @@ test('rejected submission can be edited and resubmitted', async ({ page }, testI
     await fulfillJson(route, { code: 0, msg: '已重新提交审核', contentVersion: 3 })
   })
 
-  await page.goto('/#/front/submissions')
+  await page.goto('/front/submissions')
   await expect(page.getByText('请补充更清晰的实拍图片')).toBeVisible()
   await page.getByRole('button', { name: '修改并重新提交' }).click()
   await expect(page.getByLabel('美食名称')).toHaveValue('手打牛肉丸')
@@ -128,7 +128,7 @@ test('admin reviews pending content and sees the audit timeline', async ({ page 
     })
   })
 
-  await page.goto('/#/review')
+  await page.goto('/review')
   await expect(page.getByRole('heading', { name: '内容审核' })).toBeVisible()
   await expect(page.locator('.summary-card').first().locator('strong')).toHaveText('1')
   await page.getByRole('button', { name: '开始审核' }).click()

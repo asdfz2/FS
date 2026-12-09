@@ -5,13 +5,14 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/copy-404.mjs",
     "check:bundle": "node scripts/check-bundle.mjs",
     "preview": "vite preview",
     "lint": "eslint src tests vite.config.js playwright.config.js",
     "format": "prettier --write \"src/**/*.{js,vue,scss}\" \"tests/**/*.js\"",
     "format:check": "prettier --check \"src/**/*.{js,vue,scss}\" \"tests/**/*.js\"",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -29,6 +30,7 @@
     "@eslint/js": "^9.20.0",
     "@playwright/test": "^1.65.0",
     "@vitejs/plugin-vue": "^5.2.3",
+    "@vitest/coverage-v8": "^3.2.7",
     "@vue/test-utils": "^2.4.6",
     "eslint": "^9.20.0",
     "eslint-plugin-vue": "^9.32.0",

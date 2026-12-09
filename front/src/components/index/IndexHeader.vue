@@ -99,7 +99,7 @@ export default {
   align-items: center;
   gap: 28px;
   padding: 0 28px;
-  background: var(--ink);
+  background: var(--ink-fixed);
   color: #fbf7f0;
   border-bottom: 1px solid rgba(251, 247, 240, 0.08);
 }

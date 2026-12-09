@@ -19,6 +19,12 @@
   --err: #b3261e;
   // 作纯色底的文字前景时用：--warn 配米白只有 3.4:1，达不到 WCAG AA 正文 4.5:1
   --warn-deep: #8a5c0d;
+  --surface: #fff; // 卡片/输入面（随主题切换，勿写 #fff）
+  --warn-soft: #fff2d8;
+  --err-soft: #fff7f6;
+  // 永远的墨色（页脚、后台顶栏等与主题无关的深色面）
+  --ink-fixed: #161413;
+  --paper-fixed: #fbf7f0;
 
   // —— 圆角 ——
   --r-1: 6px;
@@ -53,4 +59,42 @@
   --gutter: 24px;
   --max-w: 1240px;
   --header-h: 72px;
+}
+
+// 深色模式：只重映射颜色变量，布局/字体/节奏不变。
+// 覆盖范围为前台（后台 Element 组件保持浅色，二者在同一页天然隔离）。
+[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #f3ede2;
+  --ink-soft: #c9bfae;
+  --ink-mute: #978b7a;
+  --paper: #171412;
+  --paper-2: #221d19;
+  --paper-3: #2e2823;
+  --rule: #3a332c;
+  --cream: #2b251e;
+  --accent: #e0653f;
+  --accent-2: #f07a52;
+  --accent-soft: #4a2c20;
+  --ok: #5aa873;
+  --warn: #d19a35;
+  --warn-deep: #d19a35;
+  --err: #e0655c;
+  --surface: #242019;
+  --warn-soft: #3d2f16;
+  --err-soft: #3d201c;
+  --shadow-1: 0 1px 0 rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --shadow-2: 0 1px 0 rgba(0, 0, 0, 0.25), 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 2px 0 rgba(0, 0, 0, 0.25), 0 30px 60px rgba(0, 0, 0, 0.5);
+  // Element 组件跟随深色（前台用到的输入/分页/结果页）
+  --el-bg-color: var(--surface);
+  --el-bg-color-page: var(--paper);
+  --el-text-color-primary: var(--ink);
+  --el-text-color-regular: var(--ink-soft);
+  --el-text-color-secondary: var(--ink-mute);
+  --el-border-color: var(--rule);
+  --el-border-color-light: var(--rule);
+  --el-fill-color-blank: var(--surface);
+  --el-fill-color-light: var(--paper-2);
+  --el-fill-color: var(--paper-2);
 }

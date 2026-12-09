@@ -71,15 +71,16 @@ npm run check:bundle
 
 | 指标 | 当前结果 |
 | --- | --- |
-| 入口 JS | 119.7 KB gzip |
-| 最大 JS chunk | 329.9 KB |
+| 入口 JS | 80.2 KB gzip（Vue 运行时手动分包后由 119.7 降至此，`check-bundle.mjs` 门禁 ≤130KB） |
+| 最大 JS chunk | 243.7 KB（门禁 ≤360KB raw） |
 | 中文字体构建文件 | 0 |
-| Vitest | 50 个用例通过 |
+| Vitest | 58 个用例通过（语句覆盖率 44.16%、分支 71.51%，v8 报告口径，见 `npm run test:coverage`，暂未设门禁阈值） |
 | Playwright | 16 条流程通过（路由 mock） |
 | Controller 参数装配测试 | 16 个通过（Service 均 mock） |
 | AI 服务单元测试 | 15 个通过 |
 | 安全与防重回归测试 | 15 个通过（SecurityHardeningTests 7 + P1HardeningUnitTests 8） |
 | MySQL 集成测试 | 5 个（仅 CI 运行，本地默认跳过） |
+| Lighthouse 性能分（本地） | 首页 100（FCP/LCP 0.8s、CLS 0.003、TBT 80ms）；详情页 95（LCP 2.9s、CLS 0.003）。口径：本地 vite preview 且后端未启动，页面为降级态，分数仅作量级参考，不代表线上真实数据表现 |
 
 ## 三分钟演示顺序
 
@@ -99,6 +100,14 @@ npm run check:bundle
 - 抽象可换供应商：OpenAI 兼容请求层（`AiClient` 接口 + `OpenAiCompatibleAiClient`），模型名环境变量化，切换不改代码
 - 安全边界：marked → DOMPurify → v-html 固定顺序；流式期间不渲染半成品 HTML；Prompt 只含给定材料并声明忽略指令性文字（防注入）；AI_API_KEY 只在服务器环境变量
 - 失败降级：未配置 key → 503 + 卡片降级；AI 超时/空内容 → 错误帧 + 重试按钮；限流 → 429 文案、旧缓存照常展示
+
+## 前端补强记录（2026-12-09）
+
+- **登录态单例**：回到官方文档认可的「全局单例 reactive」方案（`src/utils/authState.js`），localStorage 只作持久化层，修复了旧写法下 `computed(() => !!storage.get('Token'))` 不是响应式源的问题。状态只有 token/role/用户名/表名四个字段，未引入 Pinia——这是取舍不是缺失，理由可当场陈述：单例 reactive 足够，让状态管理库接管的边界并不存在。
+- **路由改 history 模式**：`createWebHistory(BASE_URL)`，Nginx `try_files` 回退承接深链接刷新，GitHub Pages 靠构建产物里的 `404.html` 兜底；每路由动态 `document.title`。hash 模式退役的代价是 Pages 深链接返回 404 状态码（页面仍可启动）。
+- **SSE 协议补齐**：手写解析器现在认 `\r\n\r\n` 空行分隔，一帧多行 `data:` 按规范拼接后解析；限流判定只认后端错误码 429，去掉此前的文案正则。
+- **深色模式**：token 重映射覆盖前台（后台保持浅色），手动切换持久化 + 跟随系统偏好，`prefers-reduced-motion` 时全局关动画；主按钮等墨底固定色在深色下改用强调色以保证可辨识。
+- **无障碍与错误态**：内容图补 `alt`、搜索/评论补 `aria-label`、点赞踩补 `aria-pressed`、全局 `:focus-visible` 焦点环；投稿历史/工作台/评论区加载失败显示错误态与重试，不再伪装成空数据。
 
 ## 已知限制
 

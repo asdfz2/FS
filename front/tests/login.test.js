@@ -42,7 +42,7 @@ describe('login flow', () => {
 
   it('stores the token and redirects after a successful admin login', async () => {
     http.mockResolvedValue({ data: { code: 0, token: 'admin-token' } })
-    const { wrapper, storage, replace } = createWrapper()
+    const { wrapper, replace } = createWrapper()
     wrapper.vm.rulesForm = {
       username: 'admin',
       password: 'TestPass!2026',
@@ -65,7 +65,7 @@ describe('login flow', () => {
 
   it('does not persist credentials when the API rejects login', async () => {
     http.mockResolvedValue({ data: { code: 1, msg: '账号或密码不正确' } })
-    const { wrapper, storage, replace, message } = createWrapper()
+    const { wrapper, replace, message } = createWrapper()
     wrapper.vm.rulesForm = {
       username: 'admin',
       password: 'bad',

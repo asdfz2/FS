@@ -156,6 +156,10 @@ body,
 .el-input__wrapper:hover {
   box-shadow: 0 0 0 1px var(--ink-mute) inset !important;
 }
+[data-theme='dark'] .el-input__wrapper,
+[data-theme='dark'] .el-textarea__inner {
+  background: var(--surface);
+}
 .el-input__wrapper.is-focus {
   box-shadow: 0 0 0 1px var(--ink) inset !important;
 }
@@ -312,6 +316,11 @@ body,
   font-weight: 600;
   padding-right: 12px;
   line-height: 1.4;
+}
+
+// 深色下的主按钮：墨底会与页面背景融为一体（ink-fixed 未跟随主题），改用强调色保证可辨识
+html[data-theme='dark'] .btn-primary {
+  background: var(--accent);
 }
 
 // —— 焦点可见性（键盘可达） ——

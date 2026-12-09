@@ -1,5 +1,5 @@
 //配置路由
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory } from 'vue-router'
 import { authGuard } from '@/router/guards'
 // 路由组件按需加载，避免后台和富文本模块进入首屏包
 const FrontLayout = () => import('@/views/FrontLayout')
@@ -141,10 +141,29 @@ const routes = [
 ]
 //3.实例化VueRouter  注意：名字
 const router = createRouter({
-  history: createWebHashHistory(),
+  history: createWebHistory(import.meta.env.BASE_URL),
   routes, // （缩写）相当于 routes: routes
 })
 
 export default router
 
 router.beforeEach(authGuard)
+
+// 每页动态标题：按路由 name 映射，未命中时用站点默认名
+const ROUTE_TITLES = {
+  frontHome: '首页',
+  frontMeishijianshang: '美食鉴赏',
+  frontMeishijianshangDetail: '美食详情',
+  frontWodehaoyou: '我的好友',
+  frontStoreup: '我的收藏',
+  frontSubmissions: '投稿中心',
+  login: '登录',
+  register: '注册',
+  index: '后台管理',
+  home: '工作台',
+  review: '内容审核',
+}
+router.afterEach((to) => {
+  const title = ROUTE_TITLES[to.name] || '校园周边美食分享'
+  document.title = `${title} · 校园周边美食分享`
+})

@@ -150,7 +150,7 @@ onMounted(() => {
   position: relative;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--surface);
   border: 0;
   border-radius: var(--r-2);
   overflow: hidden;

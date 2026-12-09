@@ -5,7 +5,7 @@ const base = {
     return {
       url: `${apiBase}/api/`,
       name: 'api',
-      indexUrl: `${window.location.origin}${window.location.pathname}#/index`,
+      indexUrl: `${window.location.origin}${import.meta.env.BASE_URL}index`,
     }
   },
   getProjectName() {

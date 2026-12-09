@@ -106,7 +106,7 @@ test('renders cached AI summary for logged-in users', async ({ page }) => {
   })
   await mockDetailApi(page, { getSummary: cachedBody() })
 
-  await page.goto('/#/front/meishijianshang/detail?id=22')
+  await page.goto('/front/meishijianshang/detail?id=22')
   const card = page.locator('.ai-summary-card')
   await expect(card.getByText('AI 食客共识')).toBeVisible()
   await expect(card.getByText('值得一试')).toBeVisible()
@@ -137,7 +137,7 @@ test('streams generation and renders markdown result', async ({ page }) => {
     },
   })
 
-  await page.goto('/#/front/meishijianshang/detail?id=22')
+  await page.goto('/front/meishijianshang/detail?id=22')
   const card = page.locator('.ai-summary-card')
   await card.getByRole('button', { name: '生成共识' }).click()
   await expect(card.getByText('现切现卖')).toBeVisible()
@@ -154,7 +154,7 @@ test('stale cache shows the expired hint', async ({ page }) => {
     getSummary: cachedBody({ commentCount: 3, currentCommentCount: 4, stale: true }),
   })
 
-  await page.goto('/#/front/meishijianshang/detail?id=22')
+  await page.goto('/front/meishijianshang/detail?id=22')
   const card = page.locator('.ai-summary-card')
   await expect(card.getByText('可能已过期')).toBeVisible()
   await expect(card.getByRole('button', { name: '重新生成' })).toBeVisible()
@@ -163,7 +163,7 @@ test('stale cache shows the expired hint', async ({ page }) => {
 test('anonymous users see the cached card but cannot generate', async ({ page }) => {
   await mockDetailApi(page, { getSummary: cachedBody() })
 
-  await page.goto('/#/front/meishijianshang/detail?id=22')
+  await page.goto('/front/meishijianshang/detail?id=22')
   const card = page.locator('.ai-summary-card')
   await expect(card.getByText('AI 食客共识')).toBeVisible()
   await expect(card.getByText('值得一试')).toBeVisible()
@@ -186,7 +186,7 @@ test('daily limit copy is shown when the server rejects with 429', async ({ page
     }),
   })
 
-  await page.goto('/#/front/meishijianshang/detail?id=22')
+  await page.goto('/front/meishijianshang/detail?id=22')
   const card = page.locator('.ai-summary-card')
   await card.getByRole('button', { name: '生成共识' }).click()
   await expect(card.getByText('今日 AI 额度已用完，请明天再来')).toBeVisible()

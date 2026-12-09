@@ -32,6 +32,16 @@ import storage from '@/utils/storage'
 import FileUpload from '@/components/common/FileUpload'
 // 数据校验工具类
 import * as validate from '@/utils/validate.js'
+
+// 主题初始化（挂载前完成，避免深色模式首屏闪白）：本地保存优先，否则跟系统
+try {
+  const saved = JSON.parse(localStorage.getItem('theme') || 'null')
+  document.documentElement.dataset.theme =
+    saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+} catch {
+  document.documentElement.dataset.theme = 'light'
+}
+
 const app = createApp(App)
 
 app.config.globalProperties.$validate = validate

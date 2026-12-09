@@ -1,4 +1,4 @@
-import { computed, getCurrentInstance, onMounted, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, ref, watch } from 'vue'
 import { resolveUploadUrl } from '@/utils/utils'
 import { sanitizeHtml } from '@/utils/sanitize'
 import { formatRelative } from '@/utils/formatRelative'
@@ -44,9 +44,7 @@ export function useFoodDetail() {
   const notFoundSub = computed(() => c('error.notFound'))
   const toastLogin = computed(() => c('toast.loginToAct'))
   const isOwnPost = computed(() =>
-    Boolean(
-      detailData.value.yonghuming && detailData.value.yonghuming === authState.adminName,
-    ),
+    Boolean(detailData.value.yonghuming && detailData.value.yonghuming === authState.adminName),
   )
 
   function getDetail() {
@@ -315,8 +313,16 @@ export function useFoodDetail() {
     return Number.isFinite(price) ? price.toFixed(2) : '0.00'
   }
 
-  onMounted(() => {
-    // isLogin 已是响应式登录态，无需在此赋值
+  function loadForCurrentId() {
+    detailData.value = {}
+    isThumb.value = false
+    isCrazy.value = false
+    isCollected.value = false
+    isFriend.value = false
+    collectId.value = null
+    commentContent.value = ''
+    commentList.value = []
+    loadError.value = false
     if (dep('$route').query.id) {
       getDetail().then(() => {
         if (isLogin.value) {
@@ -328,7 +334,17 @@ export function useFoodDetail() {
     } else {
       pageLoading.value = false
     }
-  })
+  }
+
+  onMounted(loadForCurrentId)
+
+  // 同路由换 id（如详情跳详情）时组件复用，必须重新拉取而不是沿用旧详情
+  watch(
+    () => dep('$route')?.query?.id,
+    (newId, oldId) => {
+      if (newId && newId !== oldId) loadForCurrentId()
+    },
+  )
 
   return {
     detailData,

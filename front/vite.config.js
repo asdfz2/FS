@@ -23,6 +23,17 @@ export default defineConfig({
     },
     extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json', '.vue']
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // 只把 Vue 运行时单独分包（几乎不变、长缓存）；echarts/element-plus 交给
+        // Rollup 自然分包，实测手动合并会冲破体积门禁且降低按需加载粒度
+        manualChunks(id) {
+          if (/node_modules[\\/]vue[\\/]/.test(id) || /node_modules[\\/]vue-router[\\/]/.test(id)) return 'vendor-vue'
+        }
+      }
+    }
+  },
   server: {
     port: 8081,
     proxy: {
@@ -45,6 +56,12 @@ export default defineConfig({
         inline: ['element-plus']
       }
     },
-    include: ['tests/**/*.test.js']
+    include: ['tests/**/*.test.js'],
+    coverage: {
+      provider: 'v8',
+      reporter: ['text-summary'],
+      include: ['src/**/*.{js,vue}'],
+      exclude: ['src/main.js', 'src/icons/**']
+    }
   }
 })

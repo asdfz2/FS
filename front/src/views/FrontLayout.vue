@@ -43,6 +43,14 @@
         </nav>
 
         <div class="user-area">
+          <button
+            type="button"
+            class="theme-toggle"
+            :aria-label="isDark ? '切换到浅色模式' : '切换到深色模式'"
+            @click="toggleTheme"
+          >
+            <ui-icon :name="isDark ? 'sun' : 'moon'" :size="18" />
+          </button>
           <template v-if="isLogin">
             <span class="username">{{ role }} · {{ userName }}</span>
             <button class="link-btn" @click="logout">退出</button>
@@ -145,6 +153,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { resolveUploadUrl } from '@/utils/utils'
 import UiIcon from '@/components/ui/Icon.vue'
 import http from '@/utils/http'
+import storage from '@/utils/storage'
 import { authState, clearAuth } from '@/utils/authState'
 
 const router = useRouter()
@@ -217,6 +226,14 @@ function goRegister() {
 function logout() {
   clearAuth()
   router.push('/front')
+}
+
+const isDark = ref(document.documentElement.dataset.theme === 'dark')
+function toggleTheme() {
+  isDark.value = !isDark.value
+  const next = isDark.value ? 'dark' : 'light'
+  document.documentElement.dataset.theme = next
+  storage.set('theme', next)
 }
 
 onMounted(() => {
@@ -307,6 +324,26 @@ onMounted(() => {
       height: 2px;
       background: var(--accent);
     }
+  }
+}
+.theme-toggle {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 }
 .user-area {
@@ -408,7 +445,7 @@ onMounted(() => {
   align-items: center;
   gap: 8px;
   padding: 12px 22px;
-  background: var(--ink);
+  background: var(--ink-fixed);
   color: #fbf7f0;
   border: 0;
   border-radius: var(--r-1);
@@ -528,7 +565,7 @@ onMounted(() => {
 
 // —— Footer ——
 .front-footer {
-  background: var(--ink);
+  background: var(--ink-fixed);
   color: rgba(251, 247, 240, 0.72);
   padding: 56px var(--gutter) 40px;
 }

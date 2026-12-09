@@ -87,9 +87,7 @@ const {
   cancel,
   retry,
 } = summary
-const renderedHtml = computed(() =>
-  summaryMd.value ? renderMarkdown(summaryMd.value) : '',
-)
+const renderedHtml = computed(() => (summaryMd.value ? renderMarkdown(summaryMd.value) : ''))
 summary.load()
 
 const router = useRouter()
